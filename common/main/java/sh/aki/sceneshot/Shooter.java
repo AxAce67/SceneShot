@@ -152,6 +152,12 @@ final class Shooter {
         return calm[0] >= 20;
     }
 
+    /** Closes the open screen, and tells the server when it is a menu; it would keep that menu open otherwise. */
+    private static void closeMenu() {
+        if (MC.player.containerMenu != MC.player.inventoryMenu) MC.player.closeContainer();
+        Mc.open(null);
+    }
+
     private void pause(int ticks, Before before) {
         long until = game.ticks() + ticks;
         game.waitFor(() -> still(before) && game.ticks() >= until, 10 + ticks / 10);
@@ -166,7 +172,7 @@ final class Shooter {
         // Very large pictures are drawn as they are: twice their size may be more than the graphics card can hold.
         int times = config.smooth && width * 2 <= Scene.MAX_SIDE && height * 2 <= Scene.MAX_SIDE ? 2 : 1;
         game.doIt(() -> {
-            Mc.open(null);
+            closeMenu();
             MC.options.fov().set(scene.fov == null ? before.fov : scene.fov);
             MC.options.cloudStatus().set(Boolean.FALSE.equals(scene.clouds) ? CloudStatus.OFF : before.clouds);
             Mc.hideHud(scene.hideHud);
@@ -230,7 +236,7 @@ final class Shooter {
             MC.options.guiScale().set(b.guiScale);
             if (MC.getWindow().getWidth() != b.width || MC.getWindow().getHeight() != b.height) Mc.drawSize(b.width, b.height);
             if (MC.getConnection() == b.world && MC.player != null) {
-                Mc.open(null);
+                closeMenu();
                 b.world.sendCommand("execute in " + b.dimension + " run tp @s " + Scene.num(b.x) + " " + Scene.num(b.y) + " " + Scene.num(b.z) + " " + Scene.num(b.yaw) + " " + Scene.num(b.pitch));
                 b.world.sendCommand("gamemode " + b.mode);
             }

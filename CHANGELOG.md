@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Versions follow
 
 ## Unreleased
 
+- Fixed: the server was not told that a menu closes between two pictures, so a menu could show the language of the picture before
+
 ## 0.1.0 - 2026-12-23
 
 First version, for Minecraft 1.21.8 and 26.3 (Fabric).
