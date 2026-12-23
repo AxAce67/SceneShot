@@ -13,7 +13,7 @@ Takes the same screenshots again from saved scenes, and lets an AI app see and u
 
 </div>
 
-Download: [GitHub Releases](https://github.com/AxAce67/SceneShot/releases)
+Download: [CraftShelf](https://shelf.aki.sh/en/p/sceneshot) · [GitHub Releases](https://github.com/AxAce67/SceneShot/releases)
 
 Takes the same screenshots again and again. Save a place, a direction, a time of day and the weather as a scene, and SceneShot goes there, takes the picture and puts you back. After an update of your build, plugin or resource pack, one button takes every picture anew.
 

@@ -13,7 +13,7 @@
 
 </div>
 
-ダウンロード: [GitHub Releases](https://github.com/AxAce67/SceneShot/releases)
+ダウンロード: [CraftShelf](https://shelf.aki.sh/p/sceneshot) · [GitHub Releases](https://github.com/AxAce67/SceneShot/releases)
 
 同じ場所のスクリーンショットを、何度でも同じように撮り直せます。場所、向き、時刻、天気を「場面」として保存しておくと、そこへ移動して撮り、元の場所へ戻します。建築やプラグイン、リソースパックを更新した後も、ボタン 1 つで全部撮り直せます。
 
