@@ -9,6 +9,7 @@ First version, for Minecraft 1.21.8 and 26.3 (Fabric).
 
 - Scenes: position, direction, time, weather, game mode, field of view, size and commands, saved as files
 - Takes one scene or all of them, in one language or several, and puts the player and the window back
+- Smooth edges and text: pictures are drawn at twice the size and shrunk
 - The last picture and the new one side by side, with a red line around what changed
 - A menu for scenes (F9) and a stop key (F10)
 - An MCP server for AI apps, with 17 tools

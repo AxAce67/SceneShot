@@ -26,6 +26,8 @@ final class Config {
     /** Pixels of saved pictures. A scene can have its own. */
     int width = 1920;
     int height = 1080;
+    /** Draws pictures twice as large and shrinks them, for smooth edges and text. */
+    boolean smooth = true;
     /** The languages to take pictures in when every language is asked for. */
     List<String> languages = new ArrayList<>(List.of("en_us", "ja_jp"));
     /** Whether the scenes menu takes every picture in all those languages. */

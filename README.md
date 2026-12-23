@@ -116,6 +116,7 @@ In `config/sceneshot/config.json`. Restart the game after a change.
 | `token` | made for you | The secret they connect with |
 | `servers` | `localhost`, `127.0.0.1` | Servers where AI apps may act |
 | `width`, `height` | `1920`, `1080` | Size of pictures |
+| `smooth` | `true` | Draws pictures at twice the size and shrinks them, for smooth edges and text. Not used when a side is over 3840 |
 | `languages` | `en_us`, `ja_jp` | The languages for "Languages: all" |
 | `everyLanguage` | `false` | What the languages button is set to |
 

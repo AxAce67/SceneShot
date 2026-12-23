@@ -116,6 +116,7 @@ screenshots/sceneshot/
 | `token` | 自動で作る | つなぐときの合言葉 |
 | `servers` | `localhost`、`127.0.0.1` | AI アプリが操作してよいサーバー |
 | `width`、`height` | `1920`、`1080` | 画像の大きさ |
+| `smooth` | `true` | 倍の大きさで描いてから縮め、線や文字をなめらかにする。幅か高さが 3840 を超える画像では使わない |
 | `languages` | `en_us`、`ja_jp` | 「言語: 全部」で撮る言語 |
 | `everyLanguage` | `false` | 言語のボタンの状態 |
 

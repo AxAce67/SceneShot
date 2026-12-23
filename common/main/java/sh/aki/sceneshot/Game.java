@@ -246,6 +246,26 @@ final class Game {
         return out;
     }
 
+    /** Makes a picture this many times smaller; each new pixel is the average of those it replaces. */
+    static BufferedImage shrink(BufferedImage image, int times) {
+        if (times == 1) return image;
+        int w = image.getWidth() / times, h = image.getHeight() / times, all = times * times, from = w * times;
+        int[] in = image.getRGB(0, 0, from, h * times, null, 0, from), out = new int[w * h];
+        for (int i = 0; i < out.length; i++) {
+            int red = 0, green = 0, blue = 0;
+            for (int k = 0; k < all; k++) {
+                int p = in[(i / w * times + k / times) * from + i % w * times + k % times];
+                red += p >> 16 & 255;
+                green += p >> 8 & 255;
+                blue += p & 255;
+            }
+            out[i] = (red + all / 2) / all << 16 | (green + all / 2) / all << 8 | (blue + all / 2) / all;
+        }
+        BufferedImage small = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        small.setRGB(0, 0, w, h, out, 0, w);
+        return small;
+    }
+
     /** A picture as JPEG, no wider than asked. */
     static byte[] jpeg(BufferedImage image, int maxWidth) throws IOException {
         int w = Math.min(image.getWidth(), maxWidth), h = Math.max(1, Math.round(image.getHeight() * (float) w / image.getWidth()));

@@ -120,7 +120,7 @@ public final class GameTest implements FabricClientGameTest {
         var image = ImageIO.read(picture.toFile());
         Files.delete(picture);
         game.runOnClient(mc -> mod.shoot(java.util.List.of("steady"), false));
-        game.waitFor(mc -> mc.player.isSpectator() && mc.getWindow().getWidth() == mod.config.width);
+        game.waitFor(mc -> mc.player.isSpectator() && mc.getWindow().getWidth() == mod.config.width * 2);
         check(game.computeOnClient(mc -> mc.player.getX()) == 3, "the player is not where the scene says");
         game.runOnClient(mc -> mc.player.turn(200, 100));
         done(picture, before);
@@ -219,7 +219,7 @@ public final class GameTest implements FabricClientGameTest {
         Path picture = mod.shooter.pictures.resolve("slow.png");
         Files.deleteIfExists(picture);
         game.runOnClient(mc -> mod.shoot(java.util.List.of("slow"), false));
-        game.waitFor(mc -> mc.getWindow().getHeight() == 1000);
+        game.waitFor(mc -> mc.getWindow().getHeight() == 2000);
         game.waitTicks(30);
         return picture;
     }

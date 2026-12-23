@@ -26,6 +26,17 @@ class CompareTest {
     }
 
     @Test
+    void shrinkingAverages() {
+        BufferedImage i = plain(4, 2, 0x102030);
+        i.setRGB(0, 0, 0xFFFFFF);
+        BufferedImage s = Game.shrink(i, 2);
+        assertEquals(2, s.getWidth());
+        assertEquals(1, s.getHeight());
+        assertEquals(0xFF102030, s.getRGB(1, 0));
+        assertEquals(0xFF4C5864, s.getRGB(0, 0));
+    }
+
+    @Test
     void anotherSizeIsAllNew() {
         assertEquals(100, Compare.of(plain(100, 50, 0), plain(50, 100, 0)).percent());
     }

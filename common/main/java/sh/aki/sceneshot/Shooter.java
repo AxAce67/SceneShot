@@ -133,13 +133,17 @@ final class Shooter {
             throw new Game.Refused("The game did not move the player to the scene. Is another plugin or mod holding them back?");
         }
         int width = scene.size == null ? config.width : scene.size[0], height = scene.size == null ? config.height : scene.size[1];
+        // Very large pictures are drawn as they are: twice their size may be more than the graphics card can hold.
+        int times = config.smooth && width * 2 <= Scene.MAX_SIDE && height * 2 <= Scene.MAX_SIDE ? 2 : 1;
         game.doIt(() -> {
             Mc.open(null);
             MC.options.fov().set(scene.fov == null ? before.fov : scene.fov);
             MC.options.cloudStatus().set(Boolean.FALSE.equals(scene.clouds) ? CloudStatus.OFF : before.clouds);
             Mc.hideHud(scene.hideHud);
-            MC.options.guiScale().set(scene.guiScale == null ? before.guiScale : scene.guiScale);
-            Mc.drawSize(width, height);
+            // The largest scale the option takes depends on the size, so the size goes first; then again, for the new scale.
+            Mc.drawSize(width * times, height * times);
+            MC.options.guiScale().set((scene.guiScale == null ? before.guiScale : scene.guiScale) * times);
+            Mc.drawSize(width * times, height * times);
             // So that moving the mouse does not turn the player meanwhile.
             MC.mouseHandler.releaseMouse();
         });
@@ -157,15 +161,16 @@ final class Shooter {
         Path dir = language.isEmpty() ? pictures : pictures.resolve(language);
         Path file = dir.resolve(name + ".png"), previous = dir.resolve("previous").resolve(name + ".png"), compare = dir.resolve("compare").resolve(name + ".png");
         try (NativeImage image = game.picture()) {
-            if (image.getWidth() != width || image.getHeight() != height) throw new Game.Refused("The window changed size while the picture was taken. Try again.");
+            if (image.getWidth() != width * times || image.getHeight() != height * times) throw new Game.Refused("The window changed size while the picture was taken. Try again.");
             Files.createDirectories(dir.resolve("previous"));
             Files.createDirectories(dir.resolve("compare"));
             boolean first = !Files.exists(file);
             if (!first) Files.move(file, previous, StandardCopyOption.REPLACE_EXISTING);
-            image.writeToFile(file);
+            BufferedImage picture = Game.shrink(Game.buffered(image), times);
+            ImageIO.write(picture, "png", file.toFile());
             BufferedImage old = first ? null : ImageIO.read(previous.toFile());
             if (old == null) return new Shot(name, language, file, null, 0);
-            Compare.Result r = Compare.of(old, Game.buffered(image));
+            Compare.Result r = Compare.of(old, picture);
             ImageIO.write(r.image(), "png", compare.toFile());
             return new Shot(name, language, file, compare, r.percent());
         }
