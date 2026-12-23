@@ -1,0 +1,184 @@
+package sh.aki.sceneshot;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.List;
+import java.util.function.Consumer;
+import javax.imageio.ImageIO;
+import net.minecraft.client.CloudStatus;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.util.Mth;
+
+/**
+ * Sets up scenes, takes their pictures and puts the player's game back. Pictures go to screenshots/sceneshot, the ones
+ * from last time to its folder "previous", and both side by side to "compare".
+ */
+final class Shooter {
+    /** A picture taken. compare is null the first time; percent is how much changed since the last one. */
+    record Shot(String scene, String language, Path file, Path compare, double percent) {}
+
+    private static final Minecraft MC = Minecraft.getInstance();
+    private final Game game;
+    private final Config config;
+    final Path scenes;
+    final Path pictures;
+
+    Shooter(Game game, Config config, Path scenes, Path pictures) {
+        this.game = game;
+        this.config = config;
+        this.scenes = scenes;
+        this.pictures = pictures;
+    }
+
+    /** What to put back afterwards. */
+    private record Before(ClientPacketListener world, double x, double y, double z, float yaw, float pitch, String dimension, String mode, boolean hudHidden, int fov, CloudStatus clouds, String language, int width, int height) {}
+
+    /** The scene the player is looking at now. */
+    Scene here() {
+        return game.on(() -> {
+            Game.connection();
+            Scene s = new Scene();
+            var p = MC.player;
+            s.at = new double[] {round(p.getX(), 100), round(p.getY(), 100), round(p.getZ(), 100)};
+            s.look = new float[] {(float) round(Mth.wrapDegrees(p.getYRot()), 10), (float) round(p.getXRot(), 10)};
+            s.dimension = Mc.dimension(MC.level);
+            s.time = String.valueOf(Math.floorMod(Mc.time(MC.level), 24000L));
+            s.weather = MC.level.isThundering() ? "thunder" : MC.level.isRaining() ? "rain" : "clear";
+            s.gamemode = "spectator";
+            return s;
+        });
+    }
+
+    private static double round(double v, int parts) {
+        return Math.round(v * parts) / (double) parts;
+    }
+
+    /** Moves the player to a scene and leaves them there. */
+    synchronized void visit(String name) throws IOException {
+        Scene scene = Scene.load(scenes, name);
+        scene.gamemode = null;
+        setUp(scene);
+    }
+
+    /** Takes the pictures of these scenes, in every language of the settings if asked, telling of each as it is done. */
+    synchronized void shoot(List<String> names, boolean everyLanguage, Consumer<Shot> done) throws IOException {
+        // Read them all first, so a mistake in the last file does not show only after the others are taken.
+        for (String n : names) Scene.load(scenes, n);
+        List<String> languages = everyLanguage ? config.languages : List.of("");
+        for (String l : languages) {
+            if (!l.isEmpty() && game.on(() -> MC.getLanguageManager().getLanguage(l) == null)) throw new Game.Refused("There is no language called " + l + ".");
+        }
+        Before before = game.act(() -> {
+            ClientPacketListener world = Game.connection();
+            var p = MC.player;
+            if (p.isDeadOrDying()) throw new Game.Refused("The player is dead. Respawn first.");
+            return new Before(world, p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(), Mc.dimension(MC.level), MC.gameMode.getPlayerMode().getName(), Mc.hudHidden(), MC.options.fov().get(), MC.options.cloudStatus().get(), MC.options.languageCode, MC.getWindow().getWidth(), MC.getWindow().getHeight());
+        });
+        try {
+            for (String l : languages) {
+                if (!l.isEmpty()) language(l);
+                for (String n : names) done.accept(one(n, Scene.load(scenes, n), l, before));
+            }
+        } finally {
+            restore(before);
+        }
+    }
+
+    /** Runs the scene's commands, if the player may use them; the server tells the game which ones that are. */
+    private void setUp(Scene scene) {
+        List<String> commands = scene.setup();
+        game.doIt(() -> {
+            var known = Game.connection().getCommands().getRoot();
+            for (String c : commands) {
+                String name = c.split(" ")[0];
+                if (known.getChild(name) == null) throw new Game.Refused("You cannot use /" + name + " here. Scenes need cheats (single player) or operator rights.");
+            }
+        });
+        for (String c : commands) game.command(c);
+    }
+
+    /** True while the player is alive and in the world the shoot began in; otherwise the shoot ends here. */
+    private static boolean still(Before before) {
+        if (MC.getConnection() != before.world || MC.player == null || MC.level == null) throw new Game.Refused("The world was left, so no picture was taken.");
+        if (MC.player.isDeadOrDying()) throw new Game.Refused("The player died, so no picture was taken.");
+        return true;
+    }
+
+    private void pause(int ticks, Before before) {
+        long until = game.ticks() + ticks;
+        game.waitFor(() -> still(before) && game.ticks() >= until, 10 + ticks / 10);
+    }
+
+    private Shot one(String name, Scene scene, String language, Before before) throws IOException {
+        setUp(scene);
+        if (scene.at != null && !game.waitFor(() -> still(before) && MC.player.position().distanceToSqr(scene.at[0], scene.at[1], scene.at[2]) < 4, 5)) {
+            throw new Game.Refused("The game did not move the player to the scene. Is another plugin or mod holding them back?");
+        }
+        int width = scene.size == null ? config.width : scene.size[0], height = scene.size == null ? config.height : scene.size[1];
+        game.doIt(() -> {
+            Mc.open(null);
+            MC.options.fov().set(scene.fov == null ? before.fov : scene.fov);
+            MC.options.cloudStatus().set(Boolean.FALSE.equals(scene.clouds) ? CloudStatus.OFF : before.clouds);
+            Mc.hideHud(scene.hideHud);
+            Mc.drawSize(width, height);
+        });
+        pause(20, before);
+        game.waitFor(() -> still(before) && !Mc.loading() && MC.levelRenderer.hasRenderedAllSections(), 20);
+        game.doIt(Mc::clearMessages);
+        for (String c : scene.commands) game.command(c);
+        pause((int) Math.round(scene.wait * 20) + (scene.commands.isEmpty() ? 0 : 10), before);
+
+        Path dir = language.isEmpty() ? pictures : pictures.resolve(language);
+        Path file = dir.resolve(name + ".png"), previous = dir.resolve("previous").resolve(name + ".png"), compare = dir.resolve("compare").resolve(name + ".png");
+        try (NativeImage image = game.picture()) {
+            if (image.getWidth() != width || image.getHeight() != height) throw new Game.Refused("The window changed size while the picture was taken. Try again.");
+            Files.createDirectories(dir.resolve("previous"));
+            Files.createDirectories(dir.resolve("compare"));
+            boolean first = !Files.exists(file);
+            if (!first) Files.move(file, previous, StandardCopyOption.REPLACE_EXISTING);
+            image.writeToFile(file);
+            BufferedImage old = first ? null : ImageIO.read(previous.toFile());
+            if (old == null) return new Shot(name, language, file, null, 0);
+            Compare.Result r = Compare.of(old, Game.buffered(image));
+            ImageIO.write(r.image(), "png", compare.toFile());
+            return new Shot(name, language, file, compare, r.percent());
+        }
+    }
+
+    private void language(String code) {
+        var done = game.act(() -> {
+            if (MC.options.languageCode.equals(code)) return null;
+            MC.getLanguageManager().setSelected(code);
+            MC.options.languageCode = code;
+            MC.options.broadcastOptions();
+            return MC.reloadResourcePacks();
+        });
+        if (done != null) Game.await(done, 60);
+    }
+
+    /** Puts everything back that still can be, also after an error, a lost connection or the stop key. */
+    private void restore(Before b) {
+        boolean language = game.on(() -> {
+            Mc.hideHud(b.hudHidden);
+            MC.options.fov().set(b.fov);
+            MC.options.cloudStatus().set(b.clouds);
+            if (MC.getWindow().getWidth() != b.width || MC.getWindow().getHeight() != b.height) Mc.drawSize(b.width, b.height);
+            if (MC.getConnection() == b.world && MC.player != null) {
+                Mc.open(null);
+                b.world.sendCommand("execute in " + b.dimension + " run tp @s " + Scene.num(b.x) + " " + Scene.num(b.y) + " " + Scene.num(b.z) + " " + Scene.num(b.yaw) + " " + Scene.num(b.pitch));
+                b.world.sendCommand("gamemode " + b.mode);
+            }
+            if (MC.options.languageCode.equals(b.language)) return false;
+            MC.getLanguageManager().setSelected(b.language);
+            MC.options.languageCode = b.language;
+            MC.options.broadcastOptions();
+            return true;
+        });
+        if (language) Game.await(game.on(MC::reloadResourcePacks), 60);
+    }
+}

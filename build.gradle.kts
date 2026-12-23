@@ -1,35 +1,44 @@
+// One project per Minecraft version. The code is in common/; each project adds what differs in its own src/.
 plugins {
-    id("net.fabricmc.fabric-loom-remap") version "1.19.7"
+    id("net.fabricmc.fabric-loom") apply false
+    id("net.fabricmc.fabric-loom-remap") apply false
 }
 
-group = "sh.aki"
-version = "${property("version")}+${property("minecraft_version")}"
+subprojects {
+    apply(plugin = "java")
+    val minecraft = name.removePrefix("fabric-")
+    val java = if (minecraft.startsWith("1.")) 21 else 25
+    group = "sh.aki"
+    version = "${rootProject.property("version")}+$minecraft"
 
-loom {
-    runs.named("client") { programArgs("--username", "Aki") }
+    extensions.configure<SourceSetContainer> {
+        named("main") {
+            this.java.srcDir(rootDir.resolve("common/main/java"))
+            resources.srcDir(rootDir.resolve("common/main/resources"))
+        }
+        // Made by configureTests in the projects: tests that run inside the game, with ./gradlew runClientGameTest
+        matching { it.name == "gametest" }.configureEach {
+            this.java.srcDir(rootDir.resolve("common/gametest/java"))
+            resources.srcDir(rootDir.resolve("common/gametest/resources"))
+        }
+        named("test") { this.java.srcDir(rootDir.resolve("common/test/java")) }
+    }
+    dependencies {
+        "testImplementation"(platform("org.junit:junit-bom:5.13.4"))
+        "testImplementation"("org.junit.jupiter:junit-jupiter")
+        "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
+    }
+    extensions.configure<BasePluginExtension> { archivesName = "SceneShot" }
+    tasks.withType<JavaCompile>().configureEach {
+        options.release = java
+        options.encoding = "UTF-8"
+        options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-classfile", "-Werror"))
+    }
+    tasks.named<ProcessResources>("processResources") {
+        val values = mapOf("version" to project.version.toString(), "minecraft" to minecraft, "java" to java.toString())
+        inputs.properties(values)
+        filesMatching("fabric.mod.json") { expand(values) }
+    }
+    tasks.named<Test>("test") { useJUnitPlatform() }
+    tasks.named<Jar>("jar") { from(rootDir.resolve("LICENSE")) }
 }
-
-dependencies {
-    minecraft("com.mojang:minecraft:${property("minecraft_version")}")
-    mappings(loom.officialMojangMappings())
-    modImplementation("net.fabricmc:fabric-loader:${property("loader_version")}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
-    testImplementation(platform("org.junit:junit-bom:5.13.4"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    options.release = 21
-    options.encoding = "UTF-8"
-    options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-classfile", "-Werror"))
-}
-
-tasks.processResources {
-    val v = version.toString()
-    inputs.property("version", v)
-    filesMatching("fabric.mod.json") { expand("version" to v) }
-}
-
-tasks.test { useJUnitPlatform() }
-tasks.jar { from("LICENSE") }
