@@ -32,6 +32,8 @@ final class Scene {
     Integer guiScale;
     /** false leaves the clouds out, which move from one picture to the next. */
     Boolean clouds;
+    /** In a chest-like menu, the slot under the mouse, whose description shows; counted from 0. */
+    Integer hover;
     boolean hideHud = true;
     /** Commands to run, without the slash, once the player is in place. */
     List<String> commands = new ArrayList<>();
@@ -48,6 +50,7 @@ final class Scene {
         if (fov != null && (fov < 30 || fov > 110)) throw new IllegalArgumentException("fov goes from 30 to 110");
         if (size != null && (size.length != 2 || size[0] < 64 || size[1] < 64 || size[0] > MAX_SIDE || size[1] > MAX_SIDE)) throw new IllegalArgumentException("size needs a width and a height, each from 64 to " + MAX_SIDE);
         if (guiScale != null && (guiScale < 0 || guiScale > 20)) throw new IllegalArgumentException("guiScale goes from 0 to 20");
+        if (hover != null && hover < 0) throw new IllegalArgumentException("hover is the number of a slot, from 0");
         if (!(wait >= 0 && wait <= 60)) throw new IllegalArgumentException("wait goes from 0 to 60 seconds");
         if (commands == null) commands = new ArrayList<>();
         for (String s : new String[] {time, weather, gamemode, dimension}) {

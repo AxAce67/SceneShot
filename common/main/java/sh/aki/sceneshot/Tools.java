@@ -104,7 +104,7 @@ final class Tools {
             for (String n : Scene.names(shooter.scenes)) out.add(n, Config.GSON.toJsonTree(Scene.load(shooter.scenes, n)));
             return text(Config.GSON.toJson(out));
         });
-        add("save_scene", "Save a scene to photograph again later. Settings left out are taken from where the player is now.", false, "{'name':{'type':'string','description':'a-z, 0-9, - and _'},'at':{'type':'array','items':{'type':'number'}},'look':{'type':'array','items':{'type':'number'},'description':'yaw, pitch'},'dimension':{'type':'string'},'time':{'type':'string','description':'day, noon, sunset, night, or ticks'},'weather':{'type':'string','enum':['clear','rain','thunder']},'gamemode':{'type':'string'},'fov':{'type':'integer'},'size':{'type':'array','items':{'type':'integer'},'description':'width, height in pixels'},'guiScale':{'type':'integer','description':'size of menus; 0 is as large as fits'},'clouds':{'type':'boolean','description':'false leaves the clouds out'},'hideHud':{'type':'boolean'},'commands':{'type':'array','items':{'type':'string'},'description':'run once the player is in place, such as one that opens a menu'},'wait':{'type':'number','description':'seconds before the picture'}}!name", a -> {
+        add("save_scene", "Save a scene to photograph again later. Settings left out are taken from where the player is now.", false, "{'name':{'type':'string','description':'a-z, 0-9, - and _'},'at':{'type':'array','items':{'type':'number'}},'look':{'type':'array','items':{'type':'number'},'description':'yaw, pitch'},'dimension':{'type':'string'},'time':{'type':'string','description':'day, noon, sunset, night, or ticks'},'weather':{'type':'string','enum':['clear','rain','thunder']},'gamemode':{'type':'string'},'fov':{'type':'integer'},'size':{'type':'array','items':{'type':'integer'},'description':'width, height in pixels'},'guiScale':{'type':'integer','description':'size of menus; 0 is as large as fits'},'hover':{'type':'integer','description':'slot of the opened menu to hover over, so its description shows; numbers as in read_screen'},'clouds':{'type':'boolean','description':'false leaves the clouds out'},'hideHud':{'type':'boolean'},'commands':{'type':'array','items':{'type':'string'},'description':'run once the player is in place, such as one that opens a menu'},'wait':{'type':'number','description':'seconds before the picture'}}!name", a -> {
             JsonObject o = Config.GSON.toJsonTree(shooter.here()).getAsJsonObject();
             for (var e : a.entrySet()) if (!e.getKey().equals("name")) o.add(e.getKey(), e.getValue());
             game.doIt(() -> {});
@@ -385,6 +385,8 @@ final class Tools {
     private JsonArray connect(JsonObject a) {
         String address = str(a, "address").strip();
         if (!ServerAddress.isValidAddress(address) || !config.allows(address)) throw new Game.Refused("The player has not allowed " + address + ". They can add it to servers in config/sceneshot/config.json.");
+        // While the game is still starting, its title screen would come up over the world.
+        if (!game.waitFor(() -> !Mc.loading() && Mc.screen() != null, 60)) throw new Game.Refused("The game is still starting. Try again.");
         game.doIt(() -> {
             if (MC.getConnection() != null) throw new Game.Refused("Already in a world. Leave it first.");
             ServerData server = new ServerData("SceneShot", address, ServerData.Type.OTHER);

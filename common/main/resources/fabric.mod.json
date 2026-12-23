@@ -9,6 +9,7 @@
   "icon": "assets/sceneshot/icon.png",
   "contact": { "sources": "https://github.com/AxAce67/SceneShot", "issues": "https://github.com/AxAce67/SceneShot/issues" },
   "environment": "client",
+  "accessWidener": "sceneshot.accesswidener",
   "entrypoints": { "client": ["sh.aki.sceneshot.SceneShot"] },
   "depends": { "fabricloader": ">=0.16.0", "minecraft": "${minecraft}", "java": ">=${java}", "fabric-api": "*" }
 }

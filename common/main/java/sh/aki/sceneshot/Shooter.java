@@ -11,8 +11,10 @@ import java.util.function.Consumer;
 import javax.imageio.ImageIO;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.util.Mth;
+import net.minecraft.world.inventory.Slot;
 
 /**
  * Sets up scenes, takes their pictures and puts the player's game back. Pictures go to screenshots/sceneshot, the ones
@@ -36,7 +38,7 @@ final class Shooter {
     }
 
     /** What to put back afterwards. */
-    private record Before(ClientPacketListener world, double x, double y, double z, float yaw, float pitch, String dimension, String mode, boolean hudHidden, int fov, int guiScale, CloudStatus clouds, String language, int width, int height) {}
+    private record Before(ClientPacketListener world, double x, double y, double z, float yaw, float pitch, String dimension, String mode, boolean hudHidden, int fov, int guiScale, CloudStatus clouds, String language, int width, int height, double mouseX, double mouseY) {}
 
     /** The scene the player is looking at now. */
     Scene here() {
@@ -77,7 +79,7 @@ final class Shooter {
             ClientPacketListener world = Game.connection();
             var p = MC.player;
             if (p.isDeadOrDying()) throw new Game.Refused("The player is dead. Respawn first.");
-            return new Before(world, p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(), Mc.dimension(MC.level), MC.gameMode.getPlayerMode().getName(), Mc.hudHidden(), MC.options.fov().get(), MC.options.guiScale().get(), MC.options.cloudStatus().get(), MC.options.languageCode, MC.getWindow().getWidth(), MC.getWindow().getHeight());
+            return new Before(world, p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(), Mc.dimension(MC.level), MC.gameMode.getPlayerMode().getName(), Mc.hudHidden(), MC.options.fov().get(), MC.options.guiScale().get(), MC.options.cloudStatus().get(), MC.options.languageCode, MC.getWindow().getWidth(), MC.getWindow().getHeight(), MC.mouseHandler.xpos, MC.mouseHandler.ypos);
         });
         try {
             for (String l : languages) {
@@ -122,6 +124,20 @@ final class Shooter {
         }
     }
 
+    /** Puts the mouse on a slot of the open menu, or out of the way. The real pointer stays where it is. */
+    static void point(Integer slot) {
+        double x = 0, y = 0;
+        if (slot != null) {
+            if (!(Mc.screen() instanceof AbstractContainerScreen<?> menu)) throw new Game.Refused("The scene has a slot to hover over, but its commands opened no menu with slots.");
+            if (slot >= menu.getMenu().slots.size()) throw new Game.Refused("The menu has no slot " + slot + ".");
+            Slot s = menu.getMenu().slots.get(slot);
+            x = (menu.leftPos + s.x + 8.0) * MC.getWindow().getScreenWidth() / MC.getWindow().getGuiScaledWidth();
+            y = (menu.topPos + s.y + 8.0) * MC.getWindow().getScreenHeight() / MC.getWindow().getGuiScaledHeight();
+        }
+        MC.mouseHandler.xpos = x;
+        MC.mouseHandler.ypos = y;
+    }
+
     private void pause(int ticks, Before before) {
         long until = game.ticks() + ticks;
         game.waitFor(() -> still(before) && game.ticks() >= until, 10 + ticks / 10);
@@ -153,10 +169,11 @@ final class Shooter {
         for (String c : scene.commands) game.command(c);
         pause((int) Math.round(scene.wait * 20) + (scene.commands.isEmpty() ? 0 : 10), before);
 
-        if (scene.look != null || scene.at != null) {
-            game.doIt(() -> aim(scene));
-            pause(2, before);
-        }
+        game.doIt(() -> {
+            aim(scene);
+            point(scene.hover);
+        });
+        pause(4, before);
 
         Path dir = language.isEmpty() ? pictures : pictures.resolve(language);
         Path file = dir.resolve(name + ".png"), previous = dir.resolve("previous").resolve(name + ".png"), compare = dir.resolve("compare").resolve(name + ".png");
@@ -190,6 +207,8 @@ final class Shooter {
     /** Puts everything back that still can be, also after an error, a lost connection or the stop key. */
     private void restore(Before b) {
         boolean language = game.on(() -> {
+            MC.mouseHandler.xpos = b.mouseX;
+            MC.mouseHandler.ypos = b.mouseY;
             Mc.hideHud(b.hudHidden);
             MC.options.fov().set(b.fov);
             MC.options.cloudStatus().set(b.clouds);

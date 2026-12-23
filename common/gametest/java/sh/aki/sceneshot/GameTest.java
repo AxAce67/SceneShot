@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 
 /** Plays through the mod in a real game: menus, pictures, an AI app, and everything that can go wrong meanwhile. */
 public final class GameTest implements FabricClientGameTest {
@@ -35,6 +36,7 @@ public final class GameTest implements FabricClientGameTest {
             menus();
             pictures();
             steady();
+            hovering();
             languages();
             aiApp();
             stopKey();
@@ -144,6 +146,17 @@ public final class GameTest implements FabricClientGameTest {
         game.takeScreenshot("menu-link-ja");
         close();
         language("en_us");
+    }
+
+    private void hovering() {
+        game.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+        game.runOnClient(mc -> Shooter.point(20));
+        game.waitTicks(2);
+        check(game.computeOnClient(mc -> ((InventoryScreen) Mc.screen()).hoveredSlot.index) == 20, "the mouse is not on the slot");
+        game.runOnClient(mc -> Shooter.point(null));
+        game.waitTicks(2);
+        check(game.computeOnClient(mc -> ((InventoryScreen) Mc.screen()).hoveredSlot == null), "the mouse is still on a slot");
+        close();
     }
 
     private void language(String code) {

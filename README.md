@@ -87,6 +87,7 @@ Each scene is a file, `config/sceneshot/scenes/<name>.json`. Change it in a text
 | `size` | the one in `config.json` | Width and height of the picture |
 | `guiScale` | - | Size of menus and text, as in Video Settings. `0` is as large as fits |
 | `clouds` | - | `false` leaves the clouds out |
+| `hover` | - | Slot of the opened menu to hover over, so its description shows; counted from `0` |
 | `hideHud` | `true` | Leaves the HUD out |
 | `commands` | none | Commands to run before the picture, without the slash |
 | `wait` | `0.5` | Seconds to wait before the picture |

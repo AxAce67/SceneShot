@@ -1,6 +1,9 @@
 plugins { id("net.fabricmc.fabric-loom") }
 
-loom { runs.named("client") { programArgs("--username", "Aki") } }
+loom {
+    accessWidenerPath = file("src/main/resources/sceneshot.accesswidener")
+    runs.named("client") { programArgs("--username", "Aki") }
+}
 
 dependencies {
     minecraft("com.mojang:minecraft:26.3")
