@@ -16,6 +16,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageWidget;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -55,6 +56,13 @@ final class Mc {
     static int undrawn() {
         var work = MC.levelRenderer.getSectionRenderDispatcher();
         return work == null ? 0 : work.getCompileQueueSize();
+    }
+
+    /** How many pieces of the world are in view, or -1 while one of them was never drawn; 0 where another mod draws it. */
+    static int inView() {
+        var pieces = MC.levelRenderer.getVisibleSections();
+        for (var p : pieces) if (p.getSectionMesh() == CompiledSectionMesh.UNCOMPILED) return -1;
+        return pieces.size();
     }
 
     static RenderTarget target() {

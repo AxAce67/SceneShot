@@ -20,6 +20,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -61,6 +62,13 @@ final class Mc {
     static int undrawn() {
         var work = MC.levelRenderer.sectionRenderDispatcher();
         return work == null ? 0 : work.getCompileQueueSize();
+    }
+
+    /** How many pieces of the world are in view, or -1 while one of them was never drawn; 0 where another mod draws it. */
+    static int inView() {
+        var pieces = MC.levelRenderer.visibleSections();
+        for (var p : pieces) if (p.getSectionMesh() == CompiledSectionMesh.UNCOMPILED) return -1;
+        return pieces.size();
     }
 
     static RenderTarget target() {

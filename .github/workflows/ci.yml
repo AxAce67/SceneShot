@@ -30,7 +30,7 @@ jobs:
   # Starts the real game per version and plays through the mod, on its own and with Sodium and Iris.
   game:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -43,7 +43,11 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
+      # 26.3 finds no window to draw in on the virtual screen without EGL.
+      - run: sudo apt-get update -q && sudo apt-get install -yq libegl1 libgles2 libegl-mesa0
       - name: Play through it
+        env:
+          SDL_VIDEO_FORCE_EGL: 1
         run: xvfb-run -a ./gradlew :fabric-${{ matrix.minecraft }}:runClientGameTest ${{ matrix.with }} --console=plain
       - uses: actions/upload-artifact@v4
         if: always()

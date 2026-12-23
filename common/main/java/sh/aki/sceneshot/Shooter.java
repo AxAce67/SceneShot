@@ -139,12 +139,16 @@ final class Shooter {
     }
 
     /**
-     * True once the world is drawn. Where something changes all the time there is always a little left to draw, so it also
-     * counts when that has been so for a while.
+     * True once the world is drawn and has been so for a while. Right after a jump there is nothing to draw because nothing
+     * arrived yet, so what arrived and what is in view has to stay the same. Where there is water in view, the game sorts up
+     * to 15 pieces of it again every frame, so its list of work never gets empty.
      */
     private static boolean drawn(int[] calm) {
-        if (MC.levelRenderer.hasRenderedAllSections()) return true;
-        calm[0] = Mc.undrawn() <= 3 ? calm[0] + 1 : 0;
+        int inView = Mc.inView(), arrived = MC.level.getChunkSource().getLoadedChunksCount();
+        boolean done = MC.levelRenderer.hasRenderedAllSections() || inView > 0 && Mc.undrawn() <= 15;
+        calm[0] = done && inView >= 0 && inView == calm[1] && arrived == calm[2] ? calm[0] + 1 : 0;
+        calm[1] = inView;
+        calm[2] = arrived;
         return calm[0] >= 20;
     }
 
@@ -174,7 +178,7 @@ final class Shooter {
             MC.mouseHandler.releaseMouse();
         });
         pause(20, before);
-        int[] calm = {0};
+        int[] calm = {0, 0, 0};
         game.waitFor(() -> still(before) && !Mc.loading() && drawn(calm), 20);
         game.doIt(() -> Mc.clearMessages(!scene.keepChat));
         for (String c : scene.commands) game.command(c);
