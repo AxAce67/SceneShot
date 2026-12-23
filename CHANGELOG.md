@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Versions follow
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-23
+
 First version, for Minecraft 1.21.8 and 26.3 (Fabric).
 
 - Scenes: position, direction, time, weather, game mode, field of view, size and commands, saved as files
