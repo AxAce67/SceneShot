@@ -8,6 +8,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.BooleanSupplier;
@@ -63,15 +64,32 @@ final class Game {
         KeyMapping.releaseAll();
     }
 
+    /** Runs something on the game thread and waits for it. */
     <T> T on(Supplier<T> work) {
         CompletableFuture<T> done = new CompletableFuture<>();
-        MC.execute(() -> {
+        AtomicBoolean begun = new AtomicBoolean();
+        Runnable once = () -> {
+            if (!begun.compareAndSet(false, true)) return;
             try {
                 done.complete(work.get());
             } catch (Throwable t) {
                 done.completeExceptionally(t);
             }
-        });
+        };
+        MC.execute(once);
+        // The game throws waiting work away when a world is left, so it is handed in again until it has begun.
+        for (int i = 0; i < 60 && !begun.get() && !MC.isSameThread(); i++) {
+            try {
+                done.get(500, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                MC.execute(once);
+            } catch (ExecutionException e) {
+                break;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new Refused("Interrupted.");
+            }
+        }
         return await(done, 30);
     }
 

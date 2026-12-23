@@ -68,8 +68,10 @@ final class Scene {
         return out;
     }
 
+    /** Always with a decimal point: /tp moves whole numbers to the middle of the block. */
     static String num(double d) {
-        return new java.math.BigDecimal(d).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+        String s = new java.math.BigDecimal(d).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+        return s.contains(".") ? s : s + ".0";
     }
 
     static List<String> names(Path dir) throws IOException {

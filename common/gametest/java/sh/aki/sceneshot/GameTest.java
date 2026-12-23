@@ -34,6 +34,7 @@ public final class GameTest implements FabricClientGameTest {
             context.waitFor(mc -> mc.player != null && mc.player.onGround(), 600);
             menus();
             pictures();
+            steady();
             languages();
             aiApp();
             stopKey();
@@ -99,6 +100,33 @@ public final class GameTest implements FabricClientGameTest {
         openMenu();
         game.takeScreenshot("menu-pictures");
         close();
+    }
+
+    /** Pictures of an unchanged world are the same, wherever the player was and whatever they do meanwhile. */
+    private void steady() throws IOException {
+        State before = state();
+        Scene still = Scene.load(mod.shooter.scenes, "first");
+        still.at = new double[] {3, -58, 4};
+        still.look = new float[] {30, 20};
+        still.gamemode = "spectator";
+        still.time = "noon";
+        still.clouds = false;
+        still.wait = 1;
+        still.save(mod.shooter.scenes, "steady");
+        Path picture = mod.shooter.pictures.resolve("steady.png");
+        Files.deleteIfExists(picture);
+        game.runOnClient(mc -> mod.shoot(java.util.List.of("steady"), false));
+        done(picture, before);
+        var image = ImageIO.read(picture.toFile());
+        Files.delete(picture);
+        game.runOnClient(mc -> mod.shoot(java.util.List.of("steady"), false));
+        game.waitFor(mc -> mc.player.isSpectator() && mc.getWindow().getWidth() == mod.config.width);
+        check(game.computeOnClient(mc -> mc.player.getX()) == 3, "the player is not where the scene says");
+        game.runOnClient(mc -> mc.player.turn(200, 100));
+        done(picture, before);
+        double percent = Compare.of(image, ImageIO.read(picture.toFile())).percent();
+        check(percent < 1, percent + "% changed though nothing did");
+        mod.delete("steady");
     }
 
     private void languages() throws IOException {

@@ -17,9 +17,9 @@ class SceneTest {
         s.time = "sunset";
         s.weather = "clear";
         s.gamemode = "spectator";
-        assertEquals(List.of("gamemode spectator", "tp @s 12.5 65 -30 180 20", "time set 12600", "weather clear"), s.setup());
+        assertEquals(List.of("gamemode spectator", "tp @s 12.5 65.0 -30.0 180.0 20.0", "time set 12600", "weather clear"), s.setup());
         s.dimension = "minecraft:the_nether";
-        assertEquals("execute in minecraft:the_nether run tp @s 12.5 65 -30 180 20", s.setup().get(1));
+        assertEquals("execute in minecraft:the_nether run tp @s 12.5 65.0 -30.0 180.0 20.0", s.setup().get(1));
     }
 
     @Test

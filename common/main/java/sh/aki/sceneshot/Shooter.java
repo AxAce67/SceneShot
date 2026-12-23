@@ -109,6 +109,19 @@ final class Shooter {
         return true;
     }
 
+    /** Puts the player exactly where the scene says, in case a key or the mouse moved them a little. */
+    private static void aim(Scene scene) {
+        var p = MC.player;
+        if (scene.look != null) {
+            p.setYRot(scene.look[0]);
+            p.setXRot(scene.look[1]);
+        }
+        if (scene.at != null && p.isSpectator()) {
+            p.setDeltaMovement(0, 0, 0);
+            p.setPos(scene.at[0], scene.at[1], scene.at[2]);
+        }
+    }
+
     private void pause(int ticks, Before before) {
         long until = game.ticks() + ticks;
         game.waitFor(() -> still(before) && game.ticks() >= until, 10 + ticks / 10);
@@ -127,12 +140,19 @@ final class Shooter {
             Mc.hideHud(scene.hideHud);
             MC.options.guiScale().set(scene.guiScale == null ? before.guiScale : scene.guiScale);
             Mc.drawSize(width, height);
+            // So that moving the mouse does not turn the player meanwhile.
+            MC.mouseHandler.releaseMouse();
         });
         pause(20, before);
         game.waitFor(() -> still(before) && !Mc.loading() && MC.levelRenderer.hasRenderedAllSections(), 20);
         game.doIt(Mc::clearMessages);
         for (String c : scene.commands) game.command(c);
         pause((int) Math.round(scene.wait * 20) + (scene.commands.isEmpty() ? 0 : 10), before);
+
+        if (scene.look != null || scene.at != null) {
+            game.doIt(() -> aim(scene));
+            pause(2, before);
+        }
 
         Path dir = language.isEmpty() ? pictures : pictures.resolve(language);
         Path file = dir.resolve(name + ".png"), previous = dir.resolve("previous").resolve(name + ".png"), compare = dir.resolve("compare").resolve(name + ".png");
