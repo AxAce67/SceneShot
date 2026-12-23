@@ -35,6 +35,8 @@ final class Scene {
     /** In a chest-like menu, the slot under the mouse, whose description shows; counted from 0. */
     Integer hover;
     boolean hideHud = true;
+    /** Keeps earlier chat messages in the picture, where the HUD is shown. Otherwise only those of the commands are in it. */
+    boolean keepChat;
     /** Commands to run, without the slash, once the player is in place. */
     List<String> commands = new ArrayList<>();
     /** Seconds to wait before the picture, after the world has been drawn. */

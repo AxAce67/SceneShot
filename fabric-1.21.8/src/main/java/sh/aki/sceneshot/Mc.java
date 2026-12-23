@@ -63,8 +63,8 @@ final class Mc {
         MC.options.hideGui = hide;
     }
 
-    static void clearMessages() {
-        MC.gui.getChat().clearMessages(false);
+    static void clearMessages(boolean chat) {
+        if (chat) MC.gui.getChat().clearMessages(false);
         MC.getToastManager().clear();
     }
 

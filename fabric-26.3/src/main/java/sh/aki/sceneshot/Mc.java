@@ -69,8 +69,8 @@ final class Mc {
         if (hudHidden() != hide) MC.gui.hud.toggle();
     }
 
-    static void clearMessages() {
-        MC.gui.hud.getChat().clearMessages(false);
+    static void clearMessages(boolean chat) {
+        if (chat) MC.gui.hud.getChat().clearMessages(false);
         MC.gui.toastManager().clear();
     }
 

@@ -89,6 +89,7 @@ Each scene is a file, `config/sceneshot/scenes/<name>.json`. Change it in a text
 | `clouds` | - | `false` leaves the clouds out |
 | `hover` | - | Slot of the opened menu to hover over, so its description shows; counted from `0` |
 | `hideHud` | `true` | Leaves the HUD out |
+| `keepChat` | `false` | Keeps earlier chat messages in the picture. Needs `hideHud` set to `false` |
 | `commands` | none | Commands to run before the picture, without the slash |
 | `wait` | `0.5` | Seconds to wait before the picture |
 

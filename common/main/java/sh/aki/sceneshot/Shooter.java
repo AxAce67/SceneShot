@@ -165,7 +165,7 @@ final class Shooter {
         });
         pause(20, before);
         game.waitFor(() -> still(before) && !Mc.loading() && MC.levelRenderer.hasRenderedAllSections(), 20);
-        game.doIt(Mc::clearMessages);
+        game.doIt(() -> Mc.clearMessages(!scene.keepChat));
         for (String c : scene.commands) game.command(c);
         pause((int) Math.round(scene.wait * 20) + (scene.commands.isEmpty() ? 0 : 10), before);
 
