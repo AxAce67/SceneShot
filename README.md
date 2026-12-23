@@ -55,7 +55,7 @@ The copied settings hold a secret. Whoever has it can use your game from this co
 |---|---|
 | F9, `/sceneshot` | Opens the scenes |
 | F10, `/sceneshot stop`, `start` | Stops or starts SceneShot |
-| `/sceneshot save <name>` | Saves the scene you are looking at. A scene of that name gets the new view and keeps its other settings |
+| `/sceneshot save <name>` | Saves the scene you are looking at. A scene of that name gets the new place, direction, time and weather, and keeps its other settings |
 | `/sceneshot shoot <name\|all>` | Takes one scene, or all |
 | `/sceneshot visit <name>` | Goes to a scene and stays there |
 | `/sceneshot connect` | Opens the menu for AI apps |
