@@ -52,4 +52,14 @@ class SceneTest {
         assertEquals(48, c.token.length());
         assertEquals(c.token, Config.load(dir.resolve("config.json")).token);
     }
+
+    @Test
+    void aCommaAfterTheLastOneIsNoMistake(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        java.nio.file.Files.writeString(dir.resolve("a.json"), "{\"commands\": [\"spawn\", ]}");
+        assertEquals(java.util.List.of("spawn"), Scene.load(dir, "a").commands);
+        java.nio.file.Files.writeString(dir.resolve("config.json"), "{\"servers\": [\"example.com\", ], \"languages\": [\"en_us\", ]}");
+        Config c = Config.load(dir.resolve("config.json"));
+        assertFalse(c.allows("other.example.com"));
+        assertEquals(java.util.List.of("en_us"), c.languages);
+    }
 }

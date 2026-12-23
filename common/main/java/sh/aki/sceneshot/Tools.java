@@ -242,9 +242,9 @@ final class Tools {
             b.append("Not in a world. ");
         } else {
             var p = MC.player;
-            ServerData server = MC.getCurrentServer();
+            String server = game.server();
             boolean own = MC.hasSingleplayerServer();
-            b.append(own ? "Single player" : "On " + (server == null ? "a server" : server.ip)).append(own || server != null && config.allows(server.ip) ? "" : " (SceneShot may not act here; the player can allow it with /sceneshot allow)");
+            b.append(own ? "Single player" : "On " + (server == null ? "a server" : server)).append(own || server != null && config.allows(server) ? "" : " (SceneShot may not act here; the player can allow it with /sceneshot allow)");
             b.append(String.format(Locale.ROOT, "\nPosition %.2f %.2f %.2f, yaw %.1f, pitch %.1f, %s, %s, time %d", p.getX(), p.getY(), p.getZ(), net.minecraft.util.Mth.wrapDegrees(p.getYRot()), p.getXRot(), Mc.dimension(MC.level), MC.gameMode.getPlayerMode().getName(), Math.floorMod(Mc.time(MC.level), 24000L)));
             if (MC.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
                 var at = hit.getBlockPos();
@@ -365,19 +365,24 @@ final class Tools {
             case "perspective" -> MC.options.keyTogglePerspective;
             default -> throw new Game.Refused("No such control.");
         };
-        int hold = Math.clamp(num(a, "hold_ms", 0), 0, 10_000);
+        // These do something only while they are down, so a tap is a short hold.
+        boolean moves = switch (str(a, "control")) {
+            case "forward", "back", "left", "right", "jump", "sneak", "sprint" -> true;
+            default -> false;
+        };
+        int hold = Math.clamp(num(a, "hold_ms", 0), moves ? 100 : 0, 10_000);
         boolean sneaking = flag(a, "sneaking");
         game.doIt(() -> {
             Game.connection();
             if (Mc.screen() != null) throw new Game.Refused("A menu is open. Close it first.");
-            if (sneaking) MC.options.keyShift.setDown(true);
+            if (sneaking) Game.down(MC.options.keyShift, true);
         });
         try {
             if (sneaking) game.waitTicks(3);
             if (hold > 0) game.hold(key, hold); else game.tap(key);
             game.waitTicks(3);
         } finally {
-            if (sneaking) game.run(() -> MC.options.keyShift.setDown(false));
+            if (sneaking) game.run(() -> Game.down(MC.options.keyShift, false));
         }
         return done();
     }

@@ -6,6 +6,7 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -42,6 +43,8 @@ final class Game {
     boolean acting;
     /** True while a picture is being taken, so the note stays out of it. */
     volatile boolean capturing;
+    /** Whether the server the player joined has sent them on to another. */
+    boolean sentOn;
     private Boolean pauseBefore;
     private volatile long lastWork;
     private volatile long ticks;
@@ -53,10 +56,24 @@ final class Game {
     /** Called every client tick. */
     void tick() {
         ticks++;
-        if (pauseBefore != null && System.currentTimeMillis() - lastWork > 60_000) {
-            MC.options.pauseOnLostFocus = pauseBefore;
-            pauseBefore = null;
-        }
+        if (System.currentTimeMillis() - lastWork > 60_000) pauseAgain();
+    }
+
+    /** Lets the game pause again when its window goes to the back, if the player has it so. */
+    void pauseAgain() {
+        if (pauseBefore != null) MC.options.pauseOnLostFocus = pauseBefore;
+        pauseBefore = null;
+    }
+
+    /**
+     * Where the player is, as an address; null in single player. A server can send the player on to another, and the game
+     * goes on naming the first one, so then it is the address the game is really connected to.
+     */
+    String server() {
+        ServerData server = MC.getCurrentServer();
+        if (MC.hasSingleplayerServer() || server == null) return null;
+        if (!sentOn || MC.getConnection() == null) return server.ip;
+        return MC.getConnection().getConnection().getRemoteAddress() instanceof InetSocketAddress a && a.getAddress() != null ? a.getAddress().getHostAddress() : "?";
     }
 
     void stop() {
@@ -142,8 +159,8 @@ final class Game {
         if (stopped) throw new Refused("The player has stopped SceneShot. They can turn it on again with /sceneshot start.");
         if (ai && Mc.screen() instanceof OwnScreen) throw new Refused("SceneShot's own menu is open. It is the player's.");
         if (!ai || MC.getConnection() == null || MC.hasSingleplayerServer()) return;
-        ServerData server = MC.getCurrentServer();
-        if (server == null || !config.allows(server.ip)) throw new Refused("SceneShot may not act on this server. The player can allow it with /sceneshot allow.");
+        String server = server();
+        if (server == null || !config.allows(server)) throw new Refused("SceneShot may not act on this server. The player can allow it with /sceneshot allow.");
     }
 
     static <T> T await(CompletableFuture<T> done, int seconds) {
@@ -178,6 +195,7 @@ final class Game {
         boolean wasStopped = stopped;
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds);
         while (System.nanoTime() < end) {
+            lastWork = System.currentTimeMillis(); // a long wait is work too
             if (what.getAsBoolean()) return true;
             if (stopped && !wasStopped) throw new Refused("Stopped by the player.");
             try {
@@ -207,14 +225,29 @@ final class Game {
 
     /** Holds a game control down for a while. */
     void hold(KeyMapping key, int millis) {
-        doIt(() -> key.setDown(true));
+        // The game breaks blocks only while it holds the mouse, which it lets go of when the window is not in front.
+        boolean[] freed = {false};
+        doIt(() -> {
+            if (key == MC.options.keyAttack && !MC.mouseHandler.isMouseGrabbed()) MC.mouseHandler.mouseGrabbed = freed[0] = true;
+            down(key, true);
+        });
         try {
             for (long end = System.currentTimeMillis() + millis; !stopped && System.currentTimeMillis() < end; ) Thread.sleep(20);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } finally {
-            run(() -> key.setDown(false));
+            run(() -> {
+                down(key, false);
+                if (freed[0]) MC.mouseHandler.mouseGrabbed = false;
+            });
         }
+    }
+
+    /** Puts a control down or up. One the player has set to toggle changes only when it is pressed. */
+    static void down(KeyMapping key, boolean down) {
+        if (key.isDown() == down) return;
+        key.setDown(down);
+        if (key.isDown() != down) key.setDown(true);
     }
 
     /** Presses a game control once, the way the key or button bound to it would. */

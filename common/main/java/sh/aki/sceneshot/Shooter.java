@@ -29,6 +29,8 @@ final class Shooter {
     private final Config config;
     final Path scenes;
     final Path pictures;
+    /** What scenes have asked the server for since the shoot began; it may still be on its way when things are put back. */
+    private boolean moved, travelled, changedMode;
 
     Shooter(Game game, Config config, Path scenes, Path pictures) {
         this.game = game;
@@ -71,7 +73,7 @@ final class Shooter {
     synchronized void shoot(List<String> names, boolean everyLanguage, Consumer<Shot> done) throws IOException {
         // Read them all first, so a mistake in the last file does not show only after the others are taken.
         for (String n : names) Scene.load(scenes, n);
-        List<String> languages = everyLanguage ? config.languages : List.of("");
+        List<String> languages = everyLanguage && !config.languages.isEmpty() ? config.languages : List.of("");
         for (String l : languages) {
             if (!l.isEmpty() && game.on(() -> MC.getLanguageManager().getLanguage(l) == null)) throw new Game.Refused("There is no language called " + l + ".");
         }
@@ -81,6 +83,7 @@ final class Shooter {
             if (p.isDeadOrDying()) throw new Game.Refused("The player is dead. Respawn first.");
             return new Before(world, p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(), Mc.dimension(MC.level), MC.gameMode.getPlayerMode().getName(), Mc.hudHidden(), MC.options.fov().get(), MC.options.guiScale().get(), MC.options.cloudStatus().get(), MC.options.languageCode, MC.getWindow().getWidth(), MC.getWindow().getHeight(), MC.mouseHandler.xpos, MC.mouseHandler.ypos);
         });
+        moved = travelled = changedMode = false;
         try {
             for (String l : languages) {
                 if (!l.isEmpty()) language(l);
@@ -101,11 +104,15 @@ final class Shooter {
                 if (known.getChild(name) == null) throw new Game.Refused("You cannot use /" + name + " here. Scenes need cheats (single player) or operator rights.");
             }
         });
+        moved |= scene.at != null;
+        travelled |= scene.at != null && scene.dimension != null;
+        changedMode |= scene.gamemode != null;
         for (String c : commands) game.command(c);
     }
 
     /** True while the player is alive and in the world the shoot began in; otherwise the shoot ends here. */
-    private static boolean still(Before before) {
+    private boolean still(Before before) {
+        if (game.stopped) throw new Game.Refused("Stopped by the player.");
         if (MC.getConnection() != before.world || MC.player == null || MC.level == null) throw new Game.Refused("The world was left, so no picture was taken.");
         if (MC.player.isDeadOrDying()) throw new Game.Refused("The player died, so no picture was taken.");
         return true;
@@ -152,6 +159,10 @@ final class Shooter {
         return calm[0] >= 20;
     }
 
+    private static String full(String name) {
+        return name.contains(":") ? name : "minecraft:" + name;
+    }
+
     /** Closes the open screen, and tells the server when it is a menu; it would keep that menu open otherwise. */
     private static void closeMenu() {
         if (MC.player.containerMenu != MC.player.inventoryMenu) MC.player.closeContainer();
@@ -165,7 +176,7 @@ final class Shooter {
 
     private Shot one(String name, Scene scene, String language, Before before) throws IOException {
         setUp(scene);
-        if (scene.at != null && !game.waitFor(() -> still(before) && MC.player.position().distanceToSqr(scene.at[0], scene.at[1], scene.at[2]) < 4, 5)) {
+        if (scene.at != null && !game.waitFor(() -> still(before) && (scene.dimension == null || Mc.dimension(MC.level).equals(full(scene.dimension))) && MC.player.position().distanceToSqr(scene.at[0], scene.at[1], scene.at[2]) < 4, 5)) {
             throw new Game.Refused("The game did not move the player to the scene. Is another plugin or mod holding them back?");
         }
         int width = scene.size == null ? config.width : scene.size[0], height = scene.size == null ? config.height : scene.size[1];
@@ -202,10 +213,13 @@ final class Shooter {
             if (image.getWidth() != width * times || image.getHeight() != height * times) throw new Game.Refused("The window changed size while the picture was taken. Try again.");
             Files.createDirectories(dir.resolve("previous"));
             Files.createDirectories(dir.resolve("compare"));
+            BufferedImage picture = Game.shrink(Game.buffered(image), times);
+            // Written whole before it takes the old one's place, so a full disk does not cost that one too.
+            Path fresh = dir.resolve(name + ".tmp");
+            ImageIO.write(picture, "png", fresh.toFile());
             boolean first = !Files.exists(file);
             if (!first) Files.move(file, previous, StandardCopyOption.REPLACE_EXISTING);
-            BufferedImage picture = Game.shrink(Game.buffered(image), times);
-            ImageIO.write(picture, "png", file.toFile());
+            Files.move(fresh, file);
             BufferedImage old = first ? null : ImageIO.read(previous.toFile());
             if (old == null) return new Shot(name, language, file, null, 0);
             Compare.Result r = Compare.of(old, picture);
@@ -237,8 +251,14 @@ final class Shooter {
             if (MC.getWindow().getWidth() != b.width || MC.getWindow().getHeight() != b.height) Mc.drawSize(b.width, b.height);
             if (MC.getConnection() == b.world && MC.player != null) {
                 closeMenu();
-                b.world.sendCommand("execute in " + b.dimension + " run tp @s " + Scene.num(b.x) + " " + Scene.num(b.y) + " " + Scene.num(b.z) + " " + Scene.num(b.yaw) + " " + Scene.num(b.pitch));
-                b.world.sendCommand("gamemode " + b.mode);
+                // Only what changed: a scene that just shows something needs no rights, and these commands do.
+                boolean away = travelled || !Mc.dimension(MC.level).equals(b.dimension);
+                if (moved || away || MC.player.position().distanceToSqr(b.x, b.y, b.z) > 0.0001) {
+                    b.world.sendCommand((away ? "execute in " + b.dimension + " run " : "") + "tp @s " + Scene.num(b.x) + " " + Scene.num(b.y) + " " + Scene.num(b.z) + " " + Scene.num(b.yaw) + " " + Scene.num(b.pitch));
+                }
+                MC.player.setYRot(b.yaw);
+                MC.player.setXRot(b.pitch);
+                if (changedMode || !MC.gameMode.getPlayerMode().getName().equals(b.mode)) b.world.sendCommand("gamemode " + b.mode);
             }
             if (MC.options.languageCode.equals(b.language)) return false;
             MC.getLanguageManager().setSelected(b.language);

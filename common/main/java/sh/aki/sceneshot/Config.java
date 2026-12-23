@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /** config/sceneshot/config.json: the port and secret AI apps connect with, and the servers they may act on. */
 final class Config {
@@ -49,6 +50,9 @@ final class Config {
         if (c.token == null || c.token.length() < 32) c.newToken();
         if (c.servers == null) c.servers = new ArrayList<>();
         if (c.languages == null) c.languages = new ArrayList<>();
+        // A comma after the last one makes an empty one.
+        c.servers.removeIf(Objects::isNull);
+        c.languages.removeIf(Objects::isNull);
         if (c.port < 1024 || c.port > 65535) throw new IOException("port goes from 1024 to 65535");
         c.width = Math.clamp(c.width, 64, Scene.MAX_SIDE);
         c.height = Math.clamp(c.height, 64, Scene.MAX_SIDE);

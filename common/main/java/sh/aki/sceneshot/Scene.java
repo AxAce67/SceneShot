@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -54,7 +55,8 @@ final class Scene {
         if (guiScale != null && (guiScale < 0 || guiScale > 20)) throw new IllegalArgumentException("guiScale goes from 0 to 20");
         if (hover != null && hover < 0) throw new IllegalArgumentException("hover is the number of a slot, from 0");
         if (!(wait >= 0 && wait <= 60)) throw new IllegalArgumentException("wait goes from 0 to 60 seconds");
-        if (commands == null) commands = new ArrayList<>();
+        // A comma after the last one makes an empty one.
+        commands = commands == null ? new ArrayList<>() : new ArrayList<>(commands.stream().filter(Objects::nonNull).toList());
         for (String s : new String[] {time, weather, gamemode, dimension}) {
             if (s != null && !s.matches("[a-z0-9_:./-]+")) throw new IllegalArgumentException("not a valid value: " + s);
         }
@@ -98,6 +100,18 @@ final class Scene {
         } catch (JsonParseException e) {
             throw new IllegalArgumentException(name + ".json is not valid: " + e.getMessage(), e);
         }
+    }
+
+    /** This view, with everything else as in the scene of that name, if there is one. */
+    Scene keeping(Path dir, String name) throws IOException {
+        if (!validName(name) || !Files.exists(dir.resolve(name + ".json"))) return this;
+        Scene s = load(dir, name);
+        s.at = at;
+        s.look = look;
+        s.dimension = dimension;
+        s.time = time;
+        s.weather = weather;
+        return s;
     }
 
     void save(Path dir, String name) throws IOException {

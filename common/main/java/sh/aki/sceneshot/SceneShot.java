@@ -15,12 +15,12 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,7 +55,10 @@ public final class SceneShot implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(mc -> startServer());
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
             if (server != null) server.close();
+            game.pauseAgain();
         });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> game.sentOn = handler.isTransferring);
+        ClientConfigurationConnectionEvents.DISCONNECT.register((handler, mc) -> game.sentOn = handler.isTransferring);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay) tools.heard(message.getString());
         });
@@ -162,7 +165,7 @@ public final class SceneShot implements ClientModInitializer {
 
     int save(String name) {
         return work(() -> {
-            shooter.here().save(shooter.scenes, name);
+            shooter.here().keeping(shooter.scenes, name).save(shooter.scenes, name);
             tell(Component.translatable("sceneshot.saved", name));
         });
     }
@@ -255,12 +258,12 @@ public final class SceneShot implements ClientModInitializer {
     /** The player lets AI apps act on this server. An AI app typing it into the chat box is turned away. */
     private int allow() {
         if (game.acting) return 0;
-        ServerData at = MC.getCurrentServer();
-        if (MC.hasSingleplayerServer() || at == null || config.allows(at.ip)) {
+        String at = game.server();
+        if (at == null || config.allows(at)) {
             say(Component.translatable("sceneshot.allowed-already"));
             return 1;
         }
-        String host = Config.host(at.ip);
+        String host = Config.host(at);
         config.servers.add(host);
         saveConfig();
         say(Component.translatable("sceneshot.allowed", host));

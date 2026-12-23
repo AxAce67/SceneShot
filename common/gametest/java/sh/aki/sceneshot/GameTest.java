@@ -39,10 +39,14 @@ public final class GameTest implements FabricClientGameTest {
             hovering();
             languages();
             aiApp();
+            controls(world);
+            paused();
+            keeping();
             stopKey();
             death(world);
             leaving(world);
             noCheats();
+            transferred();
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
@@ -180,6 +184,82 @@ public final class GameTest implements FabricClientGameTest {
         check(!ask("look", "{'yaw':0,'pitch':0}").contains("\"isError\":true"), "an AI app can stop SceneShot");
     }
 
+    /** What an AI app presses works as if the player did, also while the window is not in front. */
+    private void controls(TestSingleplayerContext world) {
+        world.getServer().runCommand("gamemode survival @a");
+        world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
+        game.waitTicks(20);
+        double from = game.computeOnClient(mc -> mc.player.getZ());
+        ask("press", "{'control':'forward'}");
+        check(game.computeOnClient(mc -> mc.player.getZ()) > from, "a tap on forward does not move the player");
+        game.runOnClient(mc -> mc.options.toggleCrouch().set(true));
+        ask("press", "{'control':'use','sneaking':true}");
+        check(!game.computeOnClient(mc -> mc.options.keyShift.isDown()), "the player goes on sneaking");
+        game.runOnClient(mc -> {
+            mc.options.keyShift.setDown(true);
+            mc.options.toggleCrouch().set(false);
+            mc.options.keyShift.setDown(false);
+        });
+        world.getServer().runCommand("tp @a 0.5 -60 0.5 0 90");
+        game.waitTicks(10);
+        game.runOnClient(mc -> mc.mouseHandler.releaseMouse());
+        ask("press", "{'control':'attack','hold_ms':2500}");
+        check(game.computeOnClient(mc -> mc.level.getBlockState(new net.minecraft.core.BlockPos(0, -61, 0)).isAir()), "holding attack does not break a block");
+        world.getServer().runCommand("setblock 0 -61 0 grass_block");
+        world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
+        world.getServer().runCommand("gamemode creative @a");
+        game.waitTicks(10);
+    }
+
+    /** The game pauses when its window goes to the back, before the AI app has done anything. */
+    private void paused() {
+        game.runOnClient(mc -> mc.player.connection.sendCommand("tp @s 40.5 -60 40.5"));
+        game.waitFor(mc -> mc.player.getX() == 40.5);
+        game.runOnClient(mc -> mc.pauseGame(false));
+        game.waitTicks(5);
+        String answer = ask("take_scene", "{'name':'tall'}");
+        check(answer.contains("image/jpeg"), "no picture while the game is paused: " + answer.substring(0, Math.min(300, answer.length())));
+        close();
+        game.waitTicks(20);
+    }
+
+    /** Saving the view again keeps what else was set in the scene. */
+    private void keeping() throws IOException {
+        Scene set = Scene.load(mod.shooter.scenes, "tall");
+        set.commands = java.util.List.of("time query daytime");
+        set.save(mod.shooter.scenes, "kept");
+        game.runOnClient(mc -> mc.player.setPos(5, -60, 5));
+        game.runOnClient(mc -> mod.save("kept"));
+        game.waitTicks(20);
+        Scene now = Scene.load(mod.shooter.scenes, "kept");
+        check(now.at[0] == 5 && now.size != null && now.size[1] == 1000 && now.commands.size() == 1, "saving the view again lost the other settings");
+        mod.delete("kept");
+    }
+
+    /** A server that is allowed sends the player on to one that is not. */
+    private void transferred() throws IOException {
+        java.util.Properties settings = new java.util.Properties();
+        settings.setProperty("accepts-transfers", "true");
+        try (ServerSocket free = new ServerSocket(0)) {
+            settings.setProperty("server-port", String.valueOf(free.getLocalPort()));
+        }
+        java.util.List<String> allowed = mod.config.servers;
+        try (var server = game.worldBuilder().createServer(settings); var in = server.connect()) {
+            game.waitFor(mc -> in != null && mc.player != null && mc.player.onGround(), 600);
+            String at = game.computeOnClient(mc -> Config.host(mc.getCurrentServer().ip));
+            mod.config.servers = java.util.List.of("localhost".equals(at) ? "localhost" : at);
+            check(!ask("look", "{'yaw':90,'pitch':0}").contains("\"isError\":true"), "an AI app cannot act on the server that is allowed, " + at);
+            Object first = game.computeOnClient(mc -> mc.getConnection());
+            int port = server.computeOnServer(s -> s.getPort());
+            server.runCommand("transfer " + ("127.0.0.1".equals(at) ? "localhost" : "127.0.0.1") + " " + port + " @a");
+            game.waitFor(mc -> mc.getConnection() != null && mc.getConnection() != first && mc.player != null, 600);
+            game.waitTicks(20);
+            check(ask("look", "{'yaw':0,'pitch':0}").contains("\"isError\":true"), "an AI app acts on a server the player was sent on to");
+        } finally {
+            mod.config.servers = allowed;
+        }
+    }
+
     private void stopKey() throws IOException {
         State before = state();
         Path picture = slowScene();
@@ -221,6 +301,17 @@ public final class GameTest implements FabricClientGameTest {
         String answer = ask("take_scene", "{'name':'first'}");
         check(answer.contains("cheats") && !Files.exists(picture), "a scene was taken without cheats: " + answer);
         settled(before);
+
+        // One that only shows something needs no rights, so nothing that does may be asked for.
+        Scene plain = new Scene();
+        plain.size = new int[] {600, 400};
+        plain.save(mod.shooter.scenes, "plain");
+        String heard = ask("read_chat", "{}");
+        check(ask("take_scene", "{'name':'plain'}").contains("image/jpeg"), "a scene without commands needs cheats");
+        game.waitTicks(20);
+        String chat = ask("read_chat", "{}");
+        check(chat.equals(heard), "commands were run that the player may not use: " + chat);
+        mod.delete("plain");
         world.close();
     }
 
