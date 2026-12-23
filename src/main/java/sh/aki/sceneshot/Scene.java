@@ -1,0 +1,93 @@
+package sh.aki.sceneshot;
+
+import com.google.gson.JsonParseException;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/** One picture to take, kept as config/sceneshot/scenes/<name>.json. Everything left out stays as it is in the game. */
+final class Scene {
+    private static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9_-]{0,63}");
+
+    /** Where the player stands: x, y, z. */
+    double[] at;
+    /** Which way they look: yaw, pitch. */
+    float[] look;
+    String dimension;
+    /** Anything /time set takes: day, sunset (12600), 6000... */
+    String time;
+    /** clear, rain or thunder. */
+    String weather;
+    /** Game mode while the picture is taken; spectator stays in the air and shows no hand. */
+    String gamemode;
+    Integer fov;
+    boolean hideHud = true;
+    /** Commands to run, without the slash, once the player is in place. */
+    List<String> commands = new ArrayList<>();
+    /** Seconds to wait before the picture, after the world has been drawn. */
+    double wait = 0.5;
+
+    static boolean validName(String name) {
+        return name != null && NAME.matcher(name).matches();
+    }
+
+    void check() {
+        if (at != null && at.length != 3) throw new IllegalArgumentException("at needs three numbers: x, y, z");
+        if (look != null && look.length != 2) throw new IllegalArgumentException("look needs two numbers: yaw, pitch");
+        if (fov != null && (fov < 30 || fov > 110)) throw new IllegalArgumentException("fov goes from 30 to 110");
+        if (!(wait >= 0 && wait <= 60)) throw new IllegalArgumentException("wait goes from 0 to 60 seconds");
+        if (commands == null) commands = new ArrayList<>();
+        for (String s : new String[] {time, weather, gamemode, dimension}) {
+            if (s != null && !s.matches("[a-z0-9_:./-]+")) throw new IllegalArgumentException("not a valid value: " + s);
+        }
+    }
+
+    /** The scene's setup as commands, in the order to run them. */
+    List<String> setup() {
+        List<String> out = new ArrayList<>();
+        if (gamemode != null) out.add("gamemode " + gamemode);
+        if (at != null) {
+            String to = "tp @s " + num(at[0]) + " " + num(at[1]) + " " + num(at[2]) + (look == null ? "" : " " + num(look[0]) + " " + num(look[1]));
+            out.add(dimension == null ? to : "execute in " + dimension + " run " + to);
+        }
+        if (time != null) out.add("time set " + ("sunset".equals(time) ? "12600" : "sunrise".equals(time) ? "23200" : time));
+        if (weather != null) out.add("weather " + weather);
+        return out;
+    }
+
+    private static String num(double d) {
+        return new java.math.BigDecimal(d).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    }
+
+    static List<String> names(Path dir) throws IOException {
+        if (!Files.isDirectory(dir)) return List.of();
+        try (Stream<Path> files = Files.list(dir)) {
+            return files.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".json")).map(n -> n.substring(0, n.length() - 5)).filter(Scene::validName).sorted().toList();
+        }
+    }
+
+    static Scene load(Path dir, String name) throws IOException {
+        if (!validName(name)) throw new IllegalArgumentException("not a scene name: " + name);
+        Path file = dir.resolve(name + ".json");
+        if (!Files.exists(file)) throw new IllegalArgumentException("no scene called " + name);
+        try {
+            Scene s = Config.GSON.fromJson(Files.readString(file), Scene.class);
+            if (s == null) throw new IllegalArgumentException(name + ".json is empty");
+            s.check();
+            return s;
+        } catch (JsonParseException e) {
+            throw new IllegalArgumentException(name + ".json is not valid: " + e.getMessage(), e);
+        }
+    }
+
+    void save(Path dir, String name) throws IOException {
+        if (!validName(name)) throw new IllegalArgumentException("scene names use a-z, 0-9, - and _");
+        check();
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve(name + ".json"), Config.GSON.toJson(this));
+    }
+}

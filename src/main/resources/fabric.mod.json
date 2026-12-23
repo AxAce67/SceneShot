@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "sceneshot",
+  "version": "${version}",
+  "name": "SceneShot",
+  "description": "Takes the same screenshots again and again from saved scenes, and lets an AI app see and use your game through MCP.",
+  "authors": ["AxAce67"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["sh.aki.sceneshot.SceneShot"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.8", "java": ">=21", "fabric-api": "*" }
+}

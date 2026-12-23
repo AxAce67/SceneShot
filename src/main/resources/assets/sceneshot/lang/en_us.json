@@ -1,0 +1,14 @@
+{
+  "key.sceneshot.stop": "Stop or start SceneShot",
+  "sceneshot.acting": "An AI app is using the game. %s to stop",
+  "sceneshot.stopped": "SceneShot stopped. Press the key again or type /sceneshot start to go on",
+  "sceneshot.started": "SceneShot is on",
+  "sceneshot.help": "/sceneshot save <name>: save this view. shoot <name|all>: take the pictures. list, connect, allow, stop, start",
+  "sceneshot.none": "No scenes yet. Save one with /sceneshot save <name>",
+  "sceneshot.saved": "Saved the scene %s",
+  "sceneshot.shot": "Took %s",
+  "sceneshot.connect": "Copied the command that connects Claude Code. It holds your secret, so don't share it",
+  "sceneshot.allowed": "SceneShot may act on %s",
+  "sceneshot.allowed-already": "SceneShot can already act here",
+  "sceneshot.player-only": "Only the player can do that"
+}
