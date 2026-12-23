@@ -28,6 +28,8 @@ final class Scene {
     Integer fov;
     /** Width and height in pixels; left out, the ones in config.json. */
     int[] size;
+    /** Size of menus and text, as in Video Settings; 0 is as large as fits. */
+    Integer guiScale;
     /** false leaves the clouds out, which move from one picture to the next. */
     Boolean clouds;
     boolean hideHud = true;
@@ -45,6 +47,7 @@ final class Scene {
         if (look != null && look.length != 2) throw new IllegalArgumentException("look needs two numbers: yaw, pitch");
         if (fov != null && (fov < 30 || fov > 110)) throw new IllegalArgumentException("fov goes from 30 to 110");
         if (size != null && (size.length != 2 || size[0] < 64 || size[1] < 64 || size[0] > MAX_SIDE || size[1] > MAX_SIDE)) throw new IllegalArgumentException("size needs a width and a height, each from 64 to " + MAX_SIDE);
+        if (guiScale != null && (guiScale < 0 || guiScale > 20)) throw new IllegalArgumentException("guiScale goes from 0 to 20");
         if (!(wait >= 0 && wait <= 60)) throw new IllegalArgumentException("wait goes from 0 to 60 seconds");
         if (commands == null) commands = new ArrayList<>();
         for (String s : new String[] {time, weather, gamemode, dimension}) {

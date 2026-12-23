@@ -24,7 +24,7 @@ public final class GameTest implements FabricClientGameTest {
     private SceneShot mod;
 
     /** What a shoot must leave as it was. */
-    private record State(int width, int height, int fov, boolean hudHidden, String language, Object clouds) {}
+    private record State(int width, int height, int fov, int guiScale, boolean hudHidden, String language, Object clouds) {}
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -84,6 +84,7 @@ public final class GameTest implements FabricClientGameTest {
         Scene tall = Scene.load(mod.shooter.scenes, "first");
         tall.size = new int[] {600, 1000};
         tall.fov = 50;
+        tall.guiScale = 1;
         tall.clouds = false;
         tall.save(mod.shooter.scenes, "tall");
         Path tallPicture = mod.shooter.pictures.resolve("tall.png"), compare = mod.shooter.pictures.resolve("compare").resolve("first.png");
@@ -107,6 +108,23 @@ public final class GameTest implements FabricClientGameTest {
         game.runOnClient(mc -> mod.shoot(java.util.List.of("first"), true));
         done(last, before);
         check(Files.exists(mod.shooter.pictures.resolve(mod.config.languages.getFirst()).resolve("first.png")), "one language is missing");
+
+        language("ja_jp");
+        openMenu();
+        game.takeScreenshot("menu-scenes-ja");
+        game.clickScreenButton("sceneshot.link");
+        game.takeScreenshot("menu-link-ja");
+        close();
+        language("en_us");
+    }
+
+    private void language(String code) {
+        CompletableFuture<Void> loaded = game.computeOnClient(mc -> {
+            mc.getLanguageManager().setSelected(code);
+            mc.options.languageCode = code;
+            return mc.reloadResourcePacks();
+        });
+        game.waitFor(mc -> loaded.isDone() && !Mc.loading(), 1200);
     }
 
     private void aiApp() {
@@ -194,7 +212,7 @@ public final class GameTest implements FabricClientGameTest {
     }
 
     private static State state(Minecraft mc) {
-        return new State(mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.options.fov().get(), Mc.hudHidden(), mc.options.languageCode, mc.options.cloudStatus().get());
+        return new State(mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.options.fov().get(), mc.options.guiScale().get(), Mc.hudHidden(), mc.options.languageCode, mc.options.cloudStatus().get());
     }
 
     private void done(Path picture, State before) {

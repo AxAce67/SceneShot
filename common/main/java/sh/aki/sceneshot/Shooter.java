@@ -36,7 +36,7 @@ final class Shooter {
     }
 
     /** What to put back afterwards. */
-    private record Before(ClientPacketListener world, double x, double y, double z, float yaw, float pitch, String dimension, String mode, boolean hudHidden, int fov, CloudStatus clouds, String language, int width, int height) {}
+    private record Before(ClientPacketListener world, double x, double y, double z, float yaw, float pitch, String dimension, String mode, boolean hudHidden, int fov, int guiScale, CloudStatus clouds, String language, int width, int height) {}
 
     /** The scene the player is looking at now. */
     Scene here() {
@@ -77,7 +77,7 @@ final class Shooter {
             ClientPacketListener world = Game.connection();
             var p = MC.player;
             if (p.isDeadOrDying()) throw new Game.Refused("The player is dead. Respawn first.");
-            return new Before(world, p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(), Mc.dimension(MC.level), MC.gameMode.getPlayerMode().getName(), Mc.hudHidden(), MC.options.fov().get(), MC.options.cloudStatus().get(), MC.options.languageCode, MC.getWindow().getWidth(), MC.getWindow().getHeight());
+            return new Before(world, p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(), Mc.dimension(MC.level), MC.gameMode.getPlayerMode().getName(), Mc.hudHidden(), MC.options.fov().get(), MC.options.guiScale().get(), MC.options.cloudStatus().get(), MC.options.languageCode, MC.getWindow().getWidth(), MC.getWindow().getHeight());
         });
         try {
             for (String l : languages) {
@@ -125,6 +125,7 @@ final class Shooter {
             MC.options.fov().set(scene.fov == null ? before.fov : scene.fov);
             MC.options.cloudStatus().set(Boolean.FALSE.equals(scene.clouds) ? CloudStatus.OFF : before.clouds);
             Mc.hideHud(scene.hideHud);
+            MC.options.guiScale().set(scene.guiScale == null ? before.guiScale : scene.guiScale);
             Mc.drawSize(width, height);
         });
         pause(20, before);
@@ -167,6 +168,7 @@ final class Shooter {
             Mc.hideHud(b.hudHidden);
             MC.options.fov().set(b.fov);
             MC.options.cloudStatus().set(b.clouds);
+            MC.options.guiScale().set(b.guiScale);
             if (MC.getWindow().getWidth() != b.width || MC.getWindow().getHeight() != b.height) Mc.drawSize(b.width, b.height);
             if (MC.getConnection() == b.world && MC.player != null) {
                 Mc.open(null);

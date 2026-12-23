@@ -85,6 +85,7 @@ Each scene is a file, `config/sceneshot/scenes/<name>.json`. Change it in a text
 | `gamemode` | - | `spectator` stays in the air and shows no hand |
 | `fov` | - | Field of view, 30 to 110 |
 | `size` | the one in `config.json` | Width and height of the picture |
+| `guiScale` | - | Size of menus and text, as in Video Settings. `0` is as large as fits |
 | `clouds` | - | `false` leaves the clouds out |
 | `hideHud` | `true` | Leaves the HUD out |
 | `commands` | none | Commands to run before the picture, without the slash |
