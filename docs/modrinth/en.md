@@ -2,15 +2,32 @@ Takes the same screenshots again and again. Save a place, a direction, a time of
 
 An AI app such as Claude Code can also connect to the game. It sees the screen, clicks in menus and takes scenes for you.
 
+## How it works
+
+### Save a scene
+
+![The list of scenes](https://shelf.aki.sh/media/b6262d8a010ea69c98898a25aac272248934c189ae05c453c26458e4d5e99e99)
+
+Save scenes from where you stand. The menu lists them with their last pictures.
+
+### Compare with the last picture
+
+![The last picture and the new one, with changes outlined](https://shelf.aki.sh/media/a0da240fe3e11a3f8accacfe4a4e31e9a097103207346bf2dbbec1019e98b5ad)
+
+The last picture and the new one are put side by side, with a red line around what changed.
+
+### Let an AI app do it
+
+![Connecting an AI app](https://shelf.aki.sh/media/02ba07281551ef6637d6fc5ebef63fc959fab61a357143f1c0763a8d4393eaeb)
+
+AI apps can see and use the game through MCP. They only act in single player and on servers you allow, and one key stops them.
+
 ## Features
 
-- Saves scenes from where you stand. A menu lists them with their last pictures
 - Takes one scene or all of them, without the HUD unless you want it, at any size (1920 x 1080 unless you change it), whatever the size of your window
-- Puts the last picture and the new one side by side, with a red line around what changed
 - Takes every scene in several languages in one go, for example English and Japanese
 - Runs commands before a picture, for example to open a menu or place something
 - Puts your position, game mode, field of view and window back afterwards, also when you stop it halfway or lose the connection
-- Lets AI apps see and use the game through MCP. They only act in single player and on servers you allow, and one key stops them
 
 ## Getting started
 
