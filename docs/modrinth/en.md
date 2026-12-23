@@ -5,7 +5,7 @@ An AI app such as Claude Code can also connect to the game. It sees the screen, 
 ## Features
 
 - Saves scenes from where you stand. A menu lists them with their last pictures
-- Takes one scene or all of them, without the HUD, at any size (1920 x 1080 unless you change it), whatever the size of your window
+- Takes one scene or all of them, without the HUD unless you want it, at any size (1920 x 1080 unless you change it), whatever the size of your window
 - Puts the last picture and the new one side by side, with a red line around what changed
 - Takes every scene in several languages in one go, for example English and Japanese
 - Runs commands before a picture, for example to open a menu or place something
