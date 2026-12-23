@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Versions follow
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-24
+
 - Fixed: the server was not told that a menu closes between two pictures, so a menu could show the language of the picture before
 - Fixed: when a server you allowed sent you on to another, AI apps could go on acting there; now the other one has to be allowed too
 - Fixed: an AI app's short press of jump, sneak, sprint and the walking keys did nothing
