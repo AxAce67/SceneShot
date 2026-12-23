@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -44,6 +45,8 @@ public final class SceneShot implements ClientModInitializer {
             config = Config.load(dir.resolve("config.json"));
         } catch (IOException e) {
             LOG.error("SceneShot is off: {}", e.getMessage());
+            Component why = Component.translatable("sceneshot.off", String.valueOf(e.getMessage())).withStyle(ChatFormatting.RED);
+            ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> say(why));
             return;
         }
         game = new Game(config);

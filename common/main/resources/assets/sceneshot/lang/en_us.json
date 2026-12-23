@@ -39,5 +39,6 @@
   "sceneshot.copied.json": "Copied. Add it to the app's MCP settings.",
   "sceneshot.renewed": "New secret made. Connect your apps again.",
   "sceneshot.allowed": "AI apps may act on %s",
-  "sceneshot.allowed-already": "AI apps can already act here"
+  "sceneshot.allowed-already": "AI apps can already act here",
+  "sceneshot.off": "SceneShot is off until you correct its settings and restart the game: %s"
 }

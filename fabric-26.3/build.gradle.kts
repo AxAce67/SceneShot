@@ -8,6 +8,15 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:0.166.2+26.3")
 }
 
+// ./gradlew runClient -Pvisuals (or runClientGameTest): with Sodium and Iris, which draw the world in their own way
+if (hasProperty("visuals")) {
+    repositories { exclusiveContent { forRepository { maven("https://api.modrinth.com/maven") }; filter { includeGroup("maven.modrinth") } } }
+    dependencies {
+        "localRuntime"("maven.modrinth:sodium:tFcTKXDx")
+        "localRuntime"("maven.modrinth:iris:fvZhQOqk")
+    }
+}
+
 fabricApi.configureTests {
     createSourceSet = true
     modId = "sceneshot-test"

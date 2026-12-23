@@ -39,5 +39,6 @@
   "sceneshot.copied.json": "コピーしました。アプリの MCP の設定に追加します。",
   "sceneshot.renewed": "合言葉を作り直しました。アプリをつなぎ直してください。",
   "sceneshot.allowed": "%s で AI アプリが操作できるようになりました",
-  "sceneshot.allowed-already": "AI アプリは、ここではすでに操作できます"
+  "sceneshot.allowed-already": "AI アプリは、ここではすでに操作できます",
+  "sceneshot.off": "SceneShot は止まっています。設定を直して、ゲームを起動し直してください: %s"
 }

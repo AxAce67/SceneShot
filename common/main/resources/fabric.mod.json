@@ -6,6 +6,8 @@
   "description": "Takes the same screenshots again and again from saved scenes, and lets an AI app see and use your game through MCP.",
   "authors": ["AxAce67"],
   "license": "MIT",
+  "icon": "assets/sceneshot/icon.png",
+  "contact": { "sources": "https://github.com/AxAce67/SceneShot", "issues": "https://github.com/AxAce67/SceneShot/issues" },
   "environment": "client",
   "entrypoints": { "client": ["sh.aki.sceneshot.SceneShot"] },
   "depends": { "fabricloader": ">=0.16.0", "minecraft": "${minecraft}", "java": ">=${java}", "fabric-api": "*" }
