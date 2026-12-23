@@ -19,6 +19,8 @@ Takes the same screenshots again and again. Save a place, a direction, a time of
 
 An AI app such as Claude Code can also connect to the game. It sees the screen, clicks in menus and takes scenes for you.
 
+<img src=".github/images/compare.jpg" width="100%" alt="The last picture and the new one, with changes outlined">
+
 ## Features
 
 - Saves scenes from where you stand. A menu lists them with their last pictures
