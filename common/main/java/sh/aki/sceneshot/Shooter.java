@@ -138,6 +138,16 @@ final class Shooter {
         MC.mouseHandler.ypos = y;
     }
 
+    /**
+     * True once the world is drawn. Where something changes all the time there is always a little left to draw, so it also
+     * counts when that has been so for a while.
+     */
+    private static boolean drawn(int[] calm) {
+        if (MC.levelRenderer.hasRenderedAllSections()) return true;
+        calm[0] = Mc.undrawn() <= 3 ? calm[0] + 1 : 0;
+        return calm[0] >= 20;
+    }
+
     private void pause(int ticks, Before before) {
         long until = game.ticks() + ticks;
         game.waitFor(() -> still(before) && game.ticks() >= until, 10 + ticks / 10);
@@ -164,7 +174,8 @@ final class Shooter {
             MC.mouseHandler.releaseMouse();
         });
         pause(20, before);
-        game.waitFor(() -> still(before) && !Mc.loading() && MC.levelRenderer.hasRenderedAllSections(), 20);
+        int[] calm = {0};
+        game.waitFor(() -> still(before) && !Mc.loading() && drawn(calm), 20);
         game.doIt(() -> Mc.clearMessages(!scene.keepChat));
         for (String c : scene.commands) game.command(c);
         pause((int) Math.round(scene.wait * 20) + (scene.commands.isEmpty() ? 0 : 10), before);

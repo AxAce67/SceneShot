@@ -57,6 +57,12 @@ final class Mc {
         return MC.gui.overlay() != null;
     }
 
+    /** How many pieces of the world wait to be drawn; none where another mod draws it. */
+    static int undrawn() {
+        var work = MC.levelRenderer.sectionRenderDispatcher();
+        return work == null ? 0 : work.getCompileQueueSize();
+    }
+
     static RenderTarget target() {
         return MC.gameRenderer.mainRenderTarget();
     }

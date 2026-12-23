@@ -51,6 +51,12 @@ final class Mc {
         return MC.getOverlay() != null;
     }
 
+    /** How many pieces of the world wait to be drawn; none where another mod draws it. */
+    static int undrawn() {
+        var work = MC.levelRenderer.getSectionRenderDispatcher();
+        return work == null ? 0 : work.getCompileQueueSize();
+    }
+
     static RenderTarget target() {
         return MC.getMainRenderTarget();
     }
