@@ -4,7 +4,7 @@
 
 # SceneShot
 
-Takes the same screenshots again from saved scenes, and lets an AI app see and use your game (Minecraft, Fabric)
+Retakes screenshots of saved scenes and lets an AI use your game (Minecraft mod, Fabric)
 
 [![build](https://img.shields.io/github/actions/workflow/status/AxAce67/SceneShot/ci.yml?branch=main&label=build)](https://github.com/AxAce67/SceneShot/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/AxAce67/SceneShot?include_prereleases&label=release)](https://github.com/AxAce67/SceneShot/releases) [![license](https://img.shields.io/github/license/AxAce67/SceneShot)](LICENSE)<br>
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.8%20%7C%2026.3-62B47A) ![loader](https://img.shields.io/badge/loader-Fabric-1E88E5) ![Java](https://img.shields.io/badge/Java-21%20%7C%2025-E76F00)
