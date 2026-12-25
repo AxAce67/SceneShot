@@ -1,0 +1,51 @@
+name: "Bug report (English)"
+description: "Tell us when something does not work"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Everyone can read what you write here. Remove passwords, tokens and IP addresses before you paste anything."
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened?"
+      description: "Say what you expected as well. You can paste pictures."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to make it happen"
+      description: "As far as you know."
+      placeholder: "1. \n2. \n3. "
+  - type: input
+    id: version
+    attributes:
+      label: "SceneShot version"
+      description: "It is in the name of the file you installed."
+      placeholder: "0.1.1"
+    validations:
+      required: true
+  - type: input
+    id: minecraft
+    attributes:
+      label: "Minecraft version"
+      placeholder: "1.21.8"
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: "AI app"
+      description: "Only if you have connected one."
+      placeholder: "Claude, ChatGPT, …"
+  - type: textarea
+    id: log
+    attributes:
+      label: "Log"
+      description: "Paste the part of `logs/latest.log` around the error."
+      render: text
+  - type: textarea
+    id: mods
+    attributes:
+      label: "Other mods"

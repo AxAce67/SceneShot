@@ -1,0 +1,51 @@
+name: "不具合の報告（日本語）"
+description: "うまく動かないときは、こちらから教えてください"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "ここに書いたことは、誰でも読めます。パスワード、トークン、IP アドレスは消してから貼ってください。"
+  - type: textarea
+    id: what
+    attributes:
+      label: "何が起きましたか"
+      description: "どうなるはずだと思ったかも書いてください。画像も貼れます。"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "起きるまでの手順"
+      description: "わかる範囲で構いません。"
+      placeholder: "1. \n2. \n3. "
+  - type: input
+    id: version
+    attributes:
+      label: "SceneShot のバージョン"
+      description: "入れたファイルの名前に書いてあります。"
+      placeholder: "0.1.1"
+    validations:
+      required: true
+  - type: input
+    id: minecraft
+    attributes:
+      label: "Minecraft のバージョン"
+      placeholder: "1.21.8"
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: "使っている AI アプリ"
+      description: "AI アプリとつないでいるときだけ書いてください。"
+      placeholder: "Claude、ChatGPT など"
+  - type: textarea
+    id: log
+    attributes:
+      label: "ログ"
+      description: "`logs/latest.log` の、エラーが出ているあたりを貼ってください。"
+      render: text
+  - type: textarea
+    id: mods
+    attributes:
+      label: "他に入れている mod"
