@@ -42,6 +42,8 @@ final class Game {
     boolean acting;
     /** True while a picture is being taken, so the note stays out of it. */
     volatile boolean capturing;
+    /** True while the view, size and language are a scene's instead of the player's. */
+    volatile boolean shooting;
     /** Whether the server the player joined has sent them on to another. */
     boolean sentOn;
     private Boolean pauseBefore;
@@ -60,8 +62,11 @@ final class Game {
 
     /** Lets the game pause again when its window goes to the back, if the player has it so. */
     void pauseAgain() {
-        if (pauseBefore != null) MC.options.pauseOnLostFocus = pauseBefore;
+        if (pauseBefore == null) return;
+        MC.options.pauseOnLostFocus = pauseBefore;
         pauseBefore = null;
+        // The player may have saved the options meanwhile. During a shoot they hold the scene's, which must not be kept.
+        if (!shooting) MC.options.save();
     }
 
     /**

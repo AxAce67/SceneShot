@@ -178,6 +178,11 @@ public final class GameTest implements FabricClientGameTest {
         check(answer.contains("\"image/jpeg\"") && !answer.contains("\"data\":\"\""), "take_scene gave no picture: " + answer.substring(0, Math.min(400, answer.length())));
         check(!ask("look", "{'yaw':90,'pitch':0}").contains("\"isError\":true"), "an AI app cannot look around");
         look("note");
+        check(ask("connect", "{'address':'localhost'}").contains("Already in a world"), "joining while in a world gives another reason");
+        Files.writeString(mod.shooter.scenes.resolve("broken.json"), "{");
+        String scenes = ask("list_scenes", "{}");
+        check(scenes.contains("broken.json is not valid") && scenes.contains("tall"), "a broken scene hides the others: " + scenes);
+        mod.delete("broken");
         openMenu();
         check(ask("click", "{'x':10,'y':10}").contains("\"isError\":true"), "an AI app can use SceneShot's own menu");
         close();

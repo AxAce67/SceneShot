@@ -84,13 +84,18 @@ final class Shooter {
             return new Before(world, p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(), Mc.dimension(MC.level), MC.gameMode.getPlayerMode().getName(), Mc.hudHidden(), MC.options.fov().get(), MC.options.guiScale().get(), MC.options.cloudStatus().get(), MC.options.languageCode, MC.getWindow().getWidth(), MC.getWindow().getHeight(), MC.mouseHandler.xpos, MC.mouseHandler.ypos);
         });
         moved = travelled = changedMode = false;
+        game.shooting = true;
         try {
             for (String l : languages) {
                 if (!l.isEmpty()) language(l);
                 for (String n : names) done.accept(one(n, Scene.load(scenes, n), l, before));
             }
         } finally {
-            restore(before);
+            try {
+                restore(before);
+            } finally {
+                game.shooting = false;
+            }
         }
     }
 

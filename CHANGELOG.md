@@ -9,6 +9,12 @@ All notable changes to this project are documented here. Versions follow
 
 - Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.4 (also 26.4.1)
 
+### Fixed
+
+- An AI app that tried to join a server while in a world waited a minute and got the wrong reason
+- One broken scene file hid all scenes from AI apps
+- Saving the game's options while an AI app was at work left "pause on lost focus" off
+
 ## 0.1.1 - 2026-12-24
 
 ### Fixed
