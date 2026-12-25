@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
@@ -45,7 +46,7 @@ final class ScenesScreen extends OwnScreen {
 
         int y = height - 54;
         EditBox name = addRenderableWidget(new EditBox(MC.font, x, y, w - 124, 20, Component.translatable("sceneshot.name")));
-        name.setHint(Component.translatable("sceneshot.name"));
+        name.setHint(Component.translatable("sceneshot.name").withStyle(ChatFormatting.DARK_GRAY));
         name.setMaxLength(64);
         name.setValue(typed);
         Button save = button("sceneshot.save", right - 120, y, 120, () -> {
@@ -111,7 +112,7 @@ final class ScenesScreen extends OwnScreen {
             try (NativeImage fitted = new NativeImage(iw, ih, false)) {
                 image.resizeSubRectTo(0, 0, image.getWidth(), image.getHeight(), fitted);
                 out.fillRect(0, 0, w, h, 0);
-                for (int y = 0; y < ih; y++) for (int x = 0; x < iw; x++) out.setPixel(x + (w - iw) / 2, y + (h - ih) / 2, fitted.getPixel(x, y));
+                for (int y = 0; y < ih; y++) for (int x = 0; x < iw; x++) Mc.copyPixel(fitted, x, y, out, x + (w - iw) / 2, y + (h - ih) / 2);
             }
             return out;
         }

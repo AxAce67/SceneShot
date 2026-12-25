@@ -51,8 +51,8 @@ Commands, scene files and settings are in the [README](https://github.com/AxAce6
 
 ## Requirements
 
-- Minecraft 1.21.8 or 26.3 with Fabric Loader and Fabric API. Pick the file for your version
-- Java 21 for 1.21.8, Java 25 for 26.3
+- Minecraft 1.21.1, 1.21.8, 1.21.11, 26.1.2, 26.2, 26.3 or 26.4 (and 26.4.1) with Fabric Loader and Fabric API. Pick the file for your version
+- Java 21 for 1.21, Java 25 for 26
 - Only you need it; nothing goes on the server
 - Works with Sodium and Iris. Not tried with shader packs turned on
 - English and Japanese, following the language of the game

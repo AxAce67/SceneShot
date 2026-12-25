@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "sceneshot-test",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": { "client": ["net.fabricmc.fabric.api.client.gametest.v1.Runner"], "fabric-client-gametest": ["sh.aki.sceneshot.GameTest"] }
+}

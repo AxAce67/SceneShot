@@ -17,7 +17,6 @@ import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import net.minecraft.client.multiplayer.ServerData;
 
 /** Work on the game from another thread: every call here runs on the game's own thread and waits for it. */
@@ -265,7 +264,7 @@ final class Game {
         try {
             waitTicks(4);
             CompletableFuture<NativeImage> done = new CompletableFuture<>();
-            run(() -> Screenshot.takeScreenshot(Mc.target(), done::complete));
+            run(() -> Mc.capture(done::complete));
             return await(done, 30);
         } finally {
             capturing = false;
@@ -275,7 +274,7 @@ final class Game {
     static BufferedImage buffered(NativeImage image) {
         int w = image.getWidth(), h = image.getHeight();
         BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-        out.setRGB(0, 0, w, h, image.getPixels(), 0, w);
+        out.setRGB(0, 0, w, h, Mc.pixels(image), 0, w);
         return out;
     }
 

@@ -7,7 +7,7 @@
 Retakes screenshots of saved scenes and lets an AI use your game (Minecraft mod, Fabric)
 
 [![build](https://img.shields.io/github/actions/workflow/status/AxAce67/SceneShot/ci.yml?branch=main&label=build)](https://github.com/AxAce67/SceneShot/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/AxAce67/SceneShot?include_prereleases&label=release)](https://github.com/AxAce67/SceneShot/releases) [![license](https://img.shields.io/github/license/AxAce67/SceneShot)](LICENSE)<br>
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.8%20%7C%2026.3-62B47A) ![loader](https://img.shields.io/badge/loader-Fabric-1E88E5) ![Java](https://img.shields.io/badge/Java-21%20%7C%2025-E76F00)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%E2%80%9326.4-62B47A) ![loader](https://img.shields.io/badge/loader-Fabric-1E88E5) ![Java](https://img.shields.io/badge/Java-21%20%7C%2025-E76F00)
 
 **English** | [日本語](README.ja.md)
 
@@ -138,8 +138,8 @@ An AI app can do what you can do in the game, commands included. It cannot use S
 
 ## Requirements
 
-- Minecraft 1.21.8 or 26.3 with Fabric Loader and Fabric API. Pick the file for your version
-- Java 21 for 1.21.8, Java 25 for 26.3
+- Minecraft 1.21.1, 1.21.8, 1.21.11, 26.1.2, 26.2, 26.3 or 26.4 (and 26.4.1) with Fabric Loader and Fabric API. Pick the file for your version
+- Java 21 for 1.21, Java 25 for 26
 - Only you need it; nothing goes on the server
 - Works with Sodium and Iris. Not tried with shader packs turned on
 - English and Japanese, following the language of the game

@@ -98,10 +98,10 @@ final class Shooter {
     private void setUp(Scene scene) {
         List<String> commands = scene.setup();
         game.doIt(() -> {
-            var known = Game.connection().getCommands().getRoot();
+            Game.connection();
             for (String c : commands) {
                 String name = c.split(" ")[0];
-                if (known.getChild(name) == null) throw new Game.Refused("You cannot use /" + name + " here. Scenes need cheats (single player) or operator rights.");
+                if (!Mc.canUse(name)) throw new Game.Refused("You cannot use /" + name + " here. Scenes need cheats (single player) or operator rights.");
             }
         });
         moved |= scene.at != null;

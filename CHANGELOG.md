@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Versions follow
 
 ## Unreleased
 
+### Added
+
+- Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.4 (also 26.4.1)
+
 ## 0.1.1 - 2026-12-24
 
 ### Fixed

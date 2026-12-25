@@ -12,10 +12,12 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageWidget;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -26,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.Level;
 
 /** The parts of the game whose names differ between Minecraft versions; this one is for 26.3. */
@@ -106,6 +109,38 @@ final class Mc {
         MC.getWindow().setHeight(height);
         target().resize(width, height);
         MC.resizeGui();
+    }
+
+    /** What the window shows now; the caller closes the image. */
+    static void capture(Consumer<NativeImage> then) {
+        Screenshot.takeScreenshot(target(), then);
+    }
+
+    /** The picture's colours, red in the high bits. */
+    static int[] pixels(NativeImage image) {
+        return image.getPixels();
+    }
+
+    static void copyPixel(NativeImage from, int x, int y, NativeImage to, int toX, int toY) {
+        to.setPixel(toX, toY, from.getPixel(x, y));
+    }
+
+    static void holdSlot(int slot) {
+        MC.player.getInventory().setSelectedSlot(slot);
+    }
+
+    static boolean visible(AbstractWidget widget) {
+        return widget.visible;
+    }
+
+    /** Whether the server lets the player use this command. */
+    static boolean canUse(String command) {
+        return MC.getConnection().getCommands().getRoot().getChild(command) != null;
+    }
+
+    /** The slot the mouse is on, or null. */
+    static Slot hovered(AbstractContainerScreen<?> screen) {
+        return screen.hoveredSlot;
     }
 
     static void clickSlot(AbstractContainerMenu menu, int slot, int button, boolean shift) {

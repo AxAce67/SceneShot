@@ -94,7 +94,7 @@ final class Tools {
             if (slot < 1 || slot > 9) throw new Game.Refused("Slots go from 1 to 9.");
             game.doIt(() -> {
                 Game.connection();
-                MC.player.getInventory().setSelectedSlot(slot - 1);
+                Mc.holdSlot(slot - 1);
             });
             return done();
         });
@@ -264,7 +264,7 @@ final class Tools {
         if (Mc.screen() == null) return "No menu is open.";
         StringBuilder b = new StringBuilder(Mc.screen().getTitle().getString()).append(" (").append(Mc.screen().getClass().getSimpleName()).append("), ").append(Mc.screen().width).append(" x ").append(Mc.screen().height);
         for (AbstractWidget w : widgets(Mc.screen())) {
-            if (!w.visible) continue;
+            if (!Mc.visible(w)) continue;
             b.append("\n- ").append(w.getClass().getSimpleName()).append(" \"").append(w.getMessage().getString()).append("\" at ").append(w.getX() + w.getWidth() / 2).append(", ").append(w.getY() + w.getHeight() / 2);
             if (!w.active) b.append(" (off)");
             if (w instanceof net.minecraft.client.gui.components.EditBox box) b.append(" value \"").append(box.getValue()).append('"');
@@ -303,7 +303,7 @@ final class Tools {
             double x, y;
             if (a.has("text")) {
                 String want = str(a, "text").strip();
-                List<AbstractWidget> found = widgets(screen).stream().filter(w -> w.visible && w.getMessage().getString().strip().equalsIgnoreCase(want)).toList();
+                List<AbstractWidget> found = widgets(screen).stream().filter(w -> Mc.visible(w) && w.getMessage().getString().strip().equalsIgnoreCase(want)).toList();
                 if (found.size() != 1) throw new Game.Refused((found.isEmpty() ? "Nothing" : "More than one thing") + " here is called \"" + want + "\". Use x and y from read_screen.");
                 if (!found.getFirst().active) throw new Game.Refused("\"" + want + "\" is off.");
                 x = found.getFirst().getX() + found.getFirst().getWidth() / 2.0;

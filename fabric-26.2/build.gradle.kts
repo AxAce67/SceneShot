@@ -1,0 +1,29 @@
+plugins { id("net.fabricmc.fabric-loom") }
+
+loom {
+    accessWidenerPath = file("src/main/resources/sceneshot.accesswidener")
+    runs.named("client") { programArgs("--username", "Aki") }
+}
+
+dependencies {
+    minecraft("com.mojang:minecraft:26.2")
+    implementation("net.fabricmc:fabric-loader:${rootProject.property("loader_version")}")
+    implementation("net.fabricmc.fabric-api:fabric-api:0.161.2+26.2")
+}
+
+// ./gradlew runClient -Pvisuals (or runClientGameTest): with Sodium and Iris, which draw the world in their own way
+if (hasProperty("visuals")) {
+    repositories { exclusiveContent { forRepository { maven("https://api.modrinth.com/maven") }; filter { includeGroup("maven.modrinth") } } }
+    dependencies {
+        "localRuntime"("maven.modrinth:sodium:xJZxADzI")
+        "localRuntime"("maven.modrinth:iris:gxZWWnKH")
+    }
+}
+
+fabricApi.configureTests {
+    createSourceSet = true
+    modId = "sceneshot-test"
+    enableGameTests = false
+    enableClientGameTests = true
+    eula = true
+}

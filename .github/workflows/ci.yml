@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        minecraft: ["1.21.8", "26.3"]
+        minecraft: ["1.21.1", "1.21.8", "1.21.11", "26.1.2", "26.2", "26.3", "26.4"]
         with: ["", "-Pvisuals"]
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,7 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
-      # 26.3 finds no window to draw in on the virtual screen without EGL.
+      # 26.3 and newer find no window to draw in on the virtual screen without EGL.
       - run: sudo apt-get update -q && sudo apt-get install -yq libegl1 libgles2 libegl-mesa0
       - name: Play through it
         env:

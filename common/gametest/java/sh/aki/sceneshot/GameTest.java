@@ -60,10 +60,10 @@ public final class GameTest implements FabricClientGameTest {
             mod.config.port = free.getLocalPort();
         }
         openMenu();
-        game.takeScreenshot("menu-empty");
+        look("menu-empty");
         game.clickScreenButton("sceneshot.link");
         game.waitForScreen(LinkScreen.class);
-        game.takeScreenshot("menu-link");
+        look("menu-link");
         game.clickScreenButton("sceneshot.link.json");
         String copied = game.computeOnClient(mc -> mc.keyboardHandler.getClipboard());
         check(copied.contains("Bearer " + mod.config.token), "the settings were not copied");
@@ -98,13 +98,13 @@ public final class GameTest implements FabricClientGameTest {
         Files.deleteIfExists(tallPicture);
         Files.deleteIfExists(compare);
         openMenu();
-        game.takeScreenshot("menu-scenes");
+        look("menu-scenes");
         game.clickScreenButton("sceneshot.all");
         done(tallPicture, before);
         check(Files.exists(compare), "no picture to compare");
         check(ImageIO.read(tallPicture.toFile()).getHeight() == 1000, "the scene's own size was not used");
         openMenu();
-        game.takeScreenshot("menu-pictures");
+        look("menu-pictures");
         close();
     }
 
@@ -145,9 +145,9 @@ public final class GameTest implements FabricClientGameTest {
 
         language("ja_jp");
         openMenu();
-        game.takeScreenshot("menu-scenes-ja");
+        look("menu-scenes-ja");
         game.clickScreenButton("sceneshot.link");
-        game.takeScreenshot("menu-link-ja");
+        look("menu-link-ja");
         close();
         language("en_us");
     }
@@ -156,10 +156,11 @@ public final class GameTest implements FabricClientGameTest {
         game.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
         game.runOnClient(mc -> Shooter.point(20));
         game.waitTicks(2);
-        check(game.computeOnClient(mc -> ((InventoryScreen) Mc.screen()).hoveredSlot.index) == 20, "the mouse is not on the slot");
+        check(game.computeOnClient(mc -> Mc.hovered((InventoryScreen) Mc.screen()).index) == 20, "the mouse is not on the slot");
         game.runOnClient(mc -> Shooter.point(null));
         game.waitTicks(2);
-        check(game.computeOnClient(mc -> ((InventoryScreen) Mc.screen()).hoveredSlot == null), "the mouse is still on a slot");
+        check(game.computeOnClient(mc -> Mc.hovered((InventoryScreen) Mc.screen()) == null), "the mouse is still on a slot");
+        check(!ask("read_screen", "{}").contains("Slot"), "empty slots are listed as buttons");
         close();
     }
 
@@ -172,11 +173,11 @@ public final class GameTest implements FabricClientGameTest {
         game.waitFor(mc -> loaded.isDone() && !Mc.loading(), 1200);
     }
 
-    private void aiApp() {
+    private void aiApp() throws IOException {
         String answer = ask("take_scene", "{'name':'tall'}");
         check(answer.contains("\"image/jpeg\"") && !answer.contains("\"data\":\"\""), "take_scene gave no picture: " + answer.substring(0, Math.min(400, answer.length())));
         check(!ask("look", "{'yaw':90,'pitch':0}").contains("\"isError\":true"), "an AI app cannot look around");
-        game.takeScreenshot("note");
+        look("note");
         openMenu();
         check(ask("click", "{'x':10,'y':10}").contains("\"isError\":true"), "an AI app can use SceneShot's own menu");
         close();
@@ -244,17 +245,21 @@ public final class GameTest implements FabricClientGameTest {
             settings.setProperty("server-port", String.valueOf(free.getLocalPort()));
         }
         java.util.List<String> allowed = mod.config.servers;
-        try (var server = game.worldBuilder().createServer(settings); var in = server.connect()) {
-            game.waitFor(mc -> in != null && mc.player != null && mc.player.onGround(), 600);
-            String at = game.computeOnClient(mc -> Config.host(mc.getCurrentServer().ip));
-            mod.config.servers = java.util.List.of("localhost".equals(at) ? "localhost" : at);
-            check(!ask("look", "{'yaw':90,'pitch':0}").contains("\"isError\":true"), "an AI app cannot act on the server that is allowed, " + at);
-            Object first = game.computeOnClient(mc -> mc.getConnection());
-            int port = server.computeOnServer(s -> s.getPort());
-            server.runCommand("transfer " + ("127.0.0.1".equals(at) ? "localhost" : "127.0.0.1") + " " + port + " @a");
-            game.waitFor(mc -> mc.getConnection() != null && mc.getConnection() != first && mc.player != null, 600);
-            game.waitTicks(20);
-            check(ask("look", "{'yaw':0,'pitch':0}").contains("\"isError\":true"), "an AI app acts on a server the player was sent on to");
+        try (var server = game.worldBuilder().createServer(settings)) {
+            // Tests on 1.21.1 cannot start one.
+            if (server == null) return;
+            try (var in = server.connect()) {
+                game.waitFor(mc -> in != null && mc.player != null && mc.player.onGround(), 600);
+                String at = game.computeOnClient(mc -> Config.host(mc.getCurrentServer().ip));
+                mod.config.servers = java.util.List.of("localhost".equals(at) ? "localhost" : at);
+                check(!ask("look", "{'yaw':90,'pitch':0}").contains("\"isError\":true"), "an AI app cannot act on the server that is allowed, " + at);
+                Object first = game.computeOnClient(mc -> mc.getConnection());
+                int port = server.computeOnServer(s -> s.getPort());
+                server.runCommand("transfer " + ("127.0.0.1".equals(at) ? "localhost" : "127.0.0.1") + " " + port + " @a");
+                game.waitFor(mc -> mc.getConnection() != null && mc.getConnection() != first && mc.player != null, 600);
+                game.waitTicks(20);
+                check(ask("look", "{'yaw':0,'pitch':0}").contains("\"isError\":true"), "an AI app acts on a server the player was sent on to");
+            }
         } finally {
             mod.config.servers = allowed;
         }
@@ -326,6 +331,21 @@ public final class GameTest implements FabricClientGameTest {
         game.waitFor(mc -> mc.getWindow().getHeight() == 2000);
         game.waitTicks(30);
         return picture;
+    }
+
+    /** Keeps a picture of the window, for people to look at. */
+    private void look(String name) throws IOException {
+        game.waitTicks(3);
+        Path file = mod.shooter.pictures.resolveSibling(name + ".png");
+        Files.createDirectories(file.getParent());
+        game.runOnClient(mc -> Mc.capture(image -> {
+            try (image) {
+                image.writeToFile(file);
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        }));
+        game.waitFor(mc -> Files.exists(file));
     }
 
     private void openMenu() {

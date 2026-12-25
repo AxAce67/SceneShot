@@ -19,7 +19,7 @@ subprojects {
         // Made by configureTests in the projects: tests that run inside the game, with ./gradlew runClientGameTest
         matching { it.name == "gametest" }.configureEach {
             this.java.srcDir(rootDir.resolve("common/gametest/java"))
-            resources.srcDir(rootDir.resolve("common/gametest/resources"))
+            if (!file("src/gametest/resources").exists()) resources.srcDir(rootDir.resolve("common/gametest/resources"))
         }
         named("test") { this.java.srcDir(rootDir.resolve("common/test/java")) }
     }
@@ -35,7 +35,8 @@ subprojects {
         options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-classfile", "-Werror"))
     }
     tasks.named<ProcessResources>("processResources") {
-        val values = mapOf("version" to project.version.toString(), "minecraft" to minecraft, "java" to java.toString())
+        // 26.4.1 only fixed bugs, and the file for 26.4 runs on it.
+        val values = mapOf("version" to project.version.toString(), "minecraft" to (if (minecraft == "26.4") "~26.4" else minecraft), "java" to java.toString())
         inputs.properties(values)
         filesMatching("fabric.mod.json") { expand(values) }
     }
