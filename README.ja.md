@@ -7,7 +7,7 @@
 保存した場面のスクリーンショットを撮り直し、AI にゲームを操作させる（Minecraft Mod、Fabric）
 
 [![build](https://img.shields.io/github/actions/workflow/status/AxAce67/SceneShot/ci.yml?branch=main&label=build)](https://github.com/AxAce67/SceneShot/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/AxAce67/SceneShot?include_prereleases&label=release)](https://github.com/AxAce67/SceneShot/releases) [![license](https://img.shields.io/github/license/AxAce67/SceneShot)](LICENSE)<br>
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%E2%80%9326.4-62B47A) ![loader](https://img.shields.io/badge/loader-Fabric-1E88E5) ![Java](https://img.shields.io/badge/Java-21%20%7C%2025-E76F00)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%E2%80%9326.4.1-62B47A) ![loader](https://img.shields.io/badge/loader-Fabric-1E88E5) ![Java](https://img.shields.io/badge/Java-21%20%7C%2025-E76F00)
 
 [English](README.md) | **日本語**
 
@@ -138,11 +138,25 @@ AI アプリは、コマンドも含めて、自分がゲームでできるこ�
 
 ## 動作環境
 
-- Minecraft 1.21.1、1.21.8、1.21.11、26.1.2、26.2、26.3、26.4（26.4.1 も可）のどれかと、Fabric Loader、Fabric API。使うバージョンのファイルを選んでください
+- Minecraft 1.21.1〜26.4.1 と、Fabric Loader、Fabric API
 - 1.21 台は Java 21、26 台は Java 25
 - 自分のゲームに入れるだけで使えます。サーバーに入れるものはありません
 - Sodium と Iris と一緒に使えます。シェーダーパックを使った状態では試していません
 - 表示は日本語と英語。ゲームの言語に合わせます
+
+| Minecraft | ファイル |
+|---|---|
+| 1.21.1 | `SceneShot-…+1.21.1.jar` |
+| 1.21.2〜1.21.3 | `SceneShot-…+1.21.3.jar` |
+| 1.21.4 | `SceneShot-…+1.21.4.jar` |
+| 1.21.5 | `SceneShot-…+1.21.5.jar` |
+| 1.21.6〜1.21.8 | `SceneShot-…+1.21.8.jar` |
+| 1.21.9〜1.21.10 | `SceneShot-…+1.21.10.jar` |
+| 1.21.11 | `SceneShot-…+1.21.11.jar` |
+| 26.1〜26.1.2 | `SceneShot-…+26.1.2.jar` |
+| 26.2 | `SceneShot-…+26.2.jar` |
+| 26.3 | `SceneShot-…+26.3.jar` |
+| 26.4〜26.4.1 | `SceneShot-…+26.4.jar` |
 
 ## ビルド
 

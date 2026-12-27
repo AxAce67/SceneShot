@@ -51,10 +51,24 @@ Commands, scene files and settings are in the [README](https://github.com/AxAce6
 
 ## Requirements
 
-- Minecraft 1.21.1, 1.21.8, 1.21.11, 26.1.2, 26.2, 26.3 or 26.4 (and 26.4.1) with Fabric Loader and Fabric API. Pick the file for your version
+- Minecraft 1.21.1–26.4.1 with Fabric Loader and Fabric API
 - Java 21 for 1.21, Java 25 for 26
 - Only you need it; nothing goes on the server
 - Works with Sodium and Iris. Not tried with shader packs turned on
 - English and Japanese, following the language of the game
+
+| Minecraft | File |
+|---|---|
+| 1.21.1 | `SceneShot-…+1.21.1.jar` |
+| 1.21.2–1.21.3 | `SceneShot-…+1.21.3.jar` |
+| 1.21.4 | `SceneShot-…+1.21.4.jar` |
+| 1.21.5 | `SceneShot-…+1.21.5.jar` |
+| 1.21.6–1.21.8 | `SceneShot-…+1.21.8.jar` |
+| 1.21.9–1.21.10 | `SceneShot-…+1.21.10.jar` |
+| 1.21.11 | `SceneShot-…+1.21.11.jar` |
+| 26.1–26.1.2 | `SceneShot-…+26.1.2.jar` |
+| 26.2 | `SceneShot-…+26.2.jar` |
+| 26.3 | `SceneShot-…+26.3.jar` |
+| 26.4–26.4.1 | `SceneShot-…+26.4.jar` |
 
 This is a beta. If something is wrong, please report it on [GitHub](https://github.com/AxAce67/SceneShot/issues).

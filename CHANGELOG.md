@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 0.3.0 - Unreleased
+
+### Added
+
+- Every Minecraft version from 1.21.1 to 26.4.1; new are 1.21.2 to 1.21.7, 1.21.9, 1.21.10, 26.1 and 26.1.1
+
 ## 0.2.0 - 2026-12-25
 
 ### Added

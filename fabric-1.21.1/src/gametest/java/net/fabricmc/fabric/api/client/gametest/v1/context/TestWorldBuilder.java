@@ -4,7 +4,6 @@ import java.util.Properties;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
@@ -26,7 +25,7 @@ public final class TestWorldBuilder {
         context.runOnClient(mc -> {
             CreateWorldScreen.openFresh(mc, mc.screen);
             WorldCreationUiState s = ((CreateWorldScreen) mc.screen).getUiState();
-            s.setWorldType(new WorldCreationUiState.WorldTypeEntry(s.getSettings().worldgenLoadContext().registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT)));
+            s.setWorldType(s.getNormalPresetList().stream().filter(t -> t.preset().is(WorldPresets.FLAT)).findFirst().orElseThrow());
             s.setSeed("1");
             s.setGenerateStructures(false);
             GameRules rules = s.getGameRules();

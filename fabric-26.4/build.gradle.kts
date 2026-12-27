@@ -6,9 +6,9 @@ loom {
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:26.4.1")
+    minecraft("com.mojang:minecraft:${project.extra["game"]}")
     implementation("net.fabricmc:fabric-loader:${rootProject.property("loader_version")}")
-    implementation("net.fabricmc.fabric-api:fabric-api:0.170.1+26.4.1")
+    implementation("net.fabricmc.fabric-api:fabric-api:${project.extra["fabricApi"]}")
 }
 
 // ./gradlew runClient -Pvisuals (or runClientGameTest): with Sodium and Iris, which draw the world in their own way

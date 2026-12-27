@@ -27,6 +27,17 @@ jobs:
           name: jars
           path: fabric-*/build/libs/*.jar
 
+  same-jars:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: scripts/same-jars.sh
+
   # Starts the real game per version and plays through the mod, on its own and with Sodium and Iris.
   game:
     runs-on: ubuntu-latest
@@ -34,8 +45,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        minecraft: ["1.21.1", "1.21.8", "1.21.11", "26.1.2", "26.2", "26.3", "26.4"]
+        minecraft: ["1.21.1", "1.21.3", "1.21.4", "1.21.5", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4"]
         with: ["", "-Pvisuals"]
+        # The other Minecraft versions that these files run on.
+        include:
+          - { minecraft: "1.21.3", with: "-Pgame=1.21.2" }
+          - { minecraft: "1.21.8", with: "-Pgame=1.21.6" }
+          - { minecraft: "1.21.8", with: "-Pgame=1.21.7" }
+          - { minecraft: "1.21.10", with: "-Pgame=1.21.9" }
+          - { minecraft: "26.1.2", with: "-Pgame=26.1" }
+          - { minecraft: "26.1.2", with: "-Pgame=26.1.1" }
+          - { minecraft: "26.4", with: "-Pgame=26.4" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

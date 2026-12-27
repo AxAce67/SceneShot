@@ -51,10 +51,24 @@ F10 を押すと、AI の操作も撮影も止まります。もう一度押す�
 
 ## 動作環境
 
-- Minecraft 1.21.1、1.21.8、1.21.11、26.1.2、26.2、26.3、26.4（26.4.1 も可）のどれかと、Fabric Loader、Fabric API。使うバージョンのファイルを選んでください
+- Minecraft 1.21.1〜26.4.1 と、Fabric Loader、Fabric API
 - 1.21 台は Java 21、26 台は Java 25
 - 自分のゲームに入れるだけで使えます。サーバーに入れるものはありません
 - Sodium と Iris と一緒に使えます。シェーダーパックを使った状態では試していません
 - 表示は日本語と英語。ゲームの言語に合わせます
+
+| Minecraft | ファイル |
+|---|---|
+| 1.21.1 | `SceneShot-…+1.21.1.jar` |
+| 1.21.2〜1.21.3 | `SceneShot-…+1.21.3.jar` |
+| 1.21.4 | `SceneShot-…+1.21.4.jar` |
+| 1.21.5 | `SceneShot-…+1.21.5.jar` |
+| 1.21.6〜1.21.8 | `SceneShot-…+1.21.8.jar` |
+| 1.21.9〜1.21.10 | `SceneShot-…+1.21.10.jar` |
+| 1.21.11 | `SceneShot-…+1.21.11.jar` |
+| 26.1〜26.1.2 | `SceneShot-…+26.1.2.jar` |
+| 26.2 | `SceneShot-…+26.2.jar` |
+| 26.3 | `SceneShot-…+26.3.jar` |
+| 26.4〜26.4.1 | `SceneShot-…+26.4.jar` |
 
 ベータ版です。おかしなところがあれば、[GitHub](https://github.com/AxAce67/SceneShot/issues) で教えてください。
