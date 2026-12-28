@@ -28,3 +28,6 @@ fabricApi.configureTests {
     enableClientGameTests = true
     eula = true
 }
+
+// On a slow machine the test tool's own waiting for packets can stall while a world loads on 1.21.9 to 1.21.11, with or without the mod.
+loom.runs.named("clientGameTest") { vmArg("-Dfabric.client.gametest.disableNetworkSynchronizer=true") }
