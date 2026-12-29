@@ -4,13 +4,13 @@ Press F9 to save a view of your build, including the camera position, angle, tim
 
 ### Photograph a build in stages
 
-![Three views of the same house as the roof and chimney go up](../images/roof.gif)
+![Three views of the same house as the roof and chimney go up](../images/roof-en.gif)
 
 Choose “Save this view” and give it a name. After each change, press “Take” beside that name. This example combines three PNGs from the same scene into a GIF using an external tool.
 
 ### Frame the house without moving the camera
 
-![The same view of a house at fields of view of 85, 60 and 38 degrees](../images/lens.gif)
+![The same view of a house at fields of view of 85, 60 and 38 degrees](../images/lens-en.gif)
 
 Want the river in the picture, or a closer look at the roof? Change only the scene’s `fov`. At 85, 60 and 38 degrees the house fills progressively more of the frame.
 
@@ -22,7 +22,7 @@ The comparison screen places both shots side by side and outlines changes in red
 
 ### Connect an AI app
 
-![Connecting an AI app](https://shelf.aki.sh/media/02ba07281551ef6637d6fc5ebef63fc959fab61a357143f1c0763a8d4393eaeb)
+![Connecting an AI app](../images/link-en.webp)
 
 AI apps can see and use the game through MCP. They only act in single player and on servers you allow, and one key stops them.
 

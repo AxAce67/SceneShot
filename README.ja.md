@@ -41,7 +41,7 @@
 
 最初の撮影後に PNG を別のフォルダーへコピーします。建築が進むたびに同じ場面を撮り直し、画像を順番に保存してください。この例では 3 枚の PNG を FFmpeg でつなぎました。SceneShot 自体の出力は PNG です。
 
-![建築の記録を GIF にする](docs/images/roof.gif)
+![建築の記録を GIF にする](docs/images/roof-ja.gif)
 
 ### カメラを動かさずに画角を比べる
 
@@ -52,7 +52,7 @@
 <details>
 <summary>実演を見る　カメラを動かさずに画角を比べる</summary>
 
-![同じ位置から視野角85、60、38で撮った家](docs/images/lens.gif)
+![同じ位置から視野角85、60、38で撮った家](docs/images/lens-ja.gif)
 
 </details>
 

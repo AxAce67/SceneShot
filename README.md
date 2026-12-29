@@ -41,7 +41,7 @@ Moving to a scene uses commands, so you need cheats in single player, or operato
 
 Copy the first PNG to a separate folder. Retake the scene after each change and save a numbered copy each time. SceneShot outputs PNGs. We used FFmpeg to combine three of them into this GIF.
 
-![Make a GIF of a build](docs/images/roof.gif)
+![Make a GIF of a build](docs/images/roof-en.gif)
 
 ### Frame the house without moving the camera
 
@@ -52,7 +52,7 @@ Save with `/sceneshot save house` and set `"fov": 85` in `config/sceneshot/scene
 <details>
 <summary>Watch · Frame the house without moving the camera</summary>
 
-![The same view of a house at fields of view of 85, 60 and 38 degrees](docs/images/lens.gif)
+![The same view of a house at fields of view of 85, 60 and 38 degrees](docs/images/lens-en.gif)
 
 </details>
 
