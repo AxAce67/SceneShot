@@ -1,26 +1,34 @@
-Takes the same screenshots again and again. Save a place, a direction, a time of day and the weather as a scene, and SceneShot goes there, takes the picture and puts you back. After an update of your build, plugin or resource pack, one button takes every picture anew.
-
-An AI app such as Claude Code can also connect to the game. It sees the screen, clicks in menus and takes scenes for you.
+Press F9 to save a view of your build, including the camera position, angle, time of day and weather. Once the roof is on, take the same shot again to compare the two stages. SceneShot returns you to where you were after the shot.
 
 ## How it works
 
-### Save a scene
+### Photograph a build in stages
 
-![The list of scenes](https://shelf.aki.sh/media/b6262d8a010ea69c98898a25aac272248934c189ae05c453c26458e4d5e99e99)
+![Three views of the same house as the roof and chimney go up](../images/roof.gif)
 
-Save scenes from where you stand. The menu lists them with their last pictures.
+Choose “Save this view” and give it a name. After each change, press “Take” beside that name. This example combines three PNGs from the same scene into a GIF using an external tool.
 
-### Compare with the last picture
+### Frame the house without moving the camera
+
+![The same view of a house at fields of view of 85, 60 and 38 degrees](../images/lens.gif)
+
+Want the river in the picture, or a closer look at the roof? Change only the scene’s `fov`. At 85, 60 and 38 degrees the house fills progressively more of the frame.
+
+### Spot changes between shots
 
 ![The last picture and the new one, with changes outlined](https://shelf.aki.sh/media/a0da240fe3e11a3f8accacfe4a4e31e9a097103207346bf2dbbec1019e98b5ad)
 
-The last picture and the new one are put side by side, with a red line around what changed.
+The comparison screen places both shots side by side and outlines changes in red. You can also switch resource packs and compare the same blocks from exactly the same angle.
 
-### Let an AI app do it
+### Connect an AI app
 
 ![Connecting an AI app](https://shelf.aki.sh/media/02ba07281551ef6637d6fc5ebef63fc959fab61a357143f1c0763a8d4393eaeb)
 
 AI apps can see and use the game through MCP. They only act in single player and on servers you allow, and one key stops them.
+
+### Keeping more than two stages
+
+The `previous` folder keeps one earlier shot per scene. To keep the roof, chimney and garden stages, copy each PNG to a separate folder as you go.
 
 ## Features
 
@@ -54,7 +62,7 @@ Commands, scene files and settings are in the [README](https://github.com/AxAce6
 - Minecraft 1.21.1–26.4.1 with Fabric Loader and Fabric API
 - Java 21 for 1.21, Java 25 for 26
 - Only you need it; nothing goes on the server
-- Works with Sodium and Iris. Not tried with shader packs turned on
+- Works with Sodium and Iris. Tested on Minecraft 1.21.8 with BSL v10.1.9 and Complementary Reimagined r5.10.1
 - English and Japanese, following the language of the game
 
 | Minecraft | File |

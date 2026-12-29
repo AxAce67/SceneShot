@@ -15,9 +15,7 @@ Retakes screenshots of saved scenes and lets an AI use your game (Minecraft mod,
 
 Download: [CraftShelf](https://shelf.aki.sh/en/p/sceneshot) · [GitHub Releases](https://github.com/AxAce67/SceneShot/releases)
 
-Takes the same screenshots again and again. Save a place, a direction, a time of day and the weather as a scene, and SceneShot goes there, takes the picture and puts you back. After an update of your build, plugin or resource pack, one button takes every picture anew.
-
-An AI app such as Claude Code can also connect to the game. It sees the screen, clicks in menus and takes scenes for you.
+Press F9 to save a view of your build, including the camera position, angle, time of day and weather. Once the roof is on, take the same shot again to compare the two stages. SceneShot returns you to where you were after the shot.
 
 <img src=".github/images/compare.jpg" width="100%" alt="The last picture and the new one, with changes outlined">
 
@@ -38,6 +36,37 @@ An AI app such as Claude Code can also connect to the game. It sees the screen, 
 3. Press "Take" next to a scene, or "Take all". The pictures are in `screenshots/sceneshot/`.
 
 Moving to a scene uses commands, so you need cheats in single player, or operator rights on a server.
+
+### Make a GIF of a build
+
+Copy the first PNG to a separate folder. Retake the scene after each change and save a numbered copy each time. SceneShot outputs PNGs. We used FFmpeg to combine three of them into this GIF.
+
+![Make a GIF of a build](docs/images/roof.gif)
+
+### Frame the house without moving the camera
+
+Want the river in the picture, or a closer look at the roof? Change only the scene’s `fov`. At 85, 60 and 38 degrees the house fills progressively more of the frame.
+
+Save with `/sceneshot save house` and set `"fov": 85` in `config/sceneshot/scenes/house.json`. Run `/sceneshot shoot house` after each change and keep a separate copy of each PNG.
+
+<details>
+<summary>Watch · Frame the house without moving the camera</summary>
+
+![The same view of a house at fields of view of 85, 60 and 38 degrees](docs/images/lens.gif)
+
+</details>
+
+### Keep the before and after shots
+
+Save a scene as `roof` and take it twice. Look in `screenshots/sceneshot/` for these files.
+
+| View | File |
+|---|---|
+| Before the roof went on | `previous/roof.png` |
+| With the roof in place | `roof.png` |
+| Both shots with changes outlined in red | `compare/roof.png` |
+
+Before adding the chimney and taking a third shot, copy the first two images to a separate folder.
 
 ## Connecting an AI app
 
@@ -141,7 +170,7 @@ An AI app can do what you can do in the game, commands included. It cannot use S
 - Minecraft 1.21.1–26.4.1 with Fabric Loader and Fabric API
 - Java 21 for 1.21, Java 25 for 26
 - Only you need it; nothing goes on the server
-- Works with Sodium and Iris. Not tried with shader packs turned on
+- Works with Sodium and Iris. Tested on Minecraft 1.21.8 with BSL v10.1.9 and Complementary Reimagined r5.10.1
 - English and Japanese, following the language of the game
 
 | Minecraft | File |
