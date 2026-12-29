@@ -18,6 +18,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
@@ -61,11 +62,21 @@ final class Mc {
         return work == null ? 0 : work.getToBatchCount();
     }
 
-    /** How many pieces of the world are in view, or -1 while one of them was never drawn; 0 where another mod draws it. */
+    /** Count drawn sections. Wait for unfinished work that this renderer can actually schedule. */
     static int inView() {
         var pieces = MC.levelRenderer.getVisibleSections();
-        for (var p : pieces) if (p.getCompiled() == CompiledSection.UNCOMPILED) return -1;
-        return pieces.size();
+        if (pieces.isEmpty()) return 0; // another renderer, e.g. Sodium
+        int drawn = 0;
+        for (var p : pieces) {
+            if (p.getCompiled() != CompiledSection.UNCOMPILED) {
+                drawn++;
+            } else if (LevelRenderer.isLightOnInSectionAndNeighbors(MC.level.getLightEngine(), p.getSectionNode())) {
+                return -1;
+            }
+            // In 1.21.2–1.21.3 the edge of the view can lack a lit neighbour indefinitely.
+            // LevelRenderer.compileSections skips those sections until lighting arrives.
+        }
+        return drawn == 0 ? -1 : drawn;
     }
 
     static RenderTarget target() {
