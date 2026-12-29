@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 0.3.1 - 2026-12-30
+
+### Fixed
+
+- A screenshot could capture the wrong frame if the game or renderer took too long to respond
+- A queued action could still run after the request timed out, so retrying it could run it twice
+
 ## 0.3.0 - 2026-12-28
 
 ### Added

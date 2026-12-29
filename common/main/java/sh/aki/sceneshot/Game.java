@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.BooleanSupplier;
@@ -87,31 +86,28 @@ final class Game {
 
     /** Runs something on the game thread and waits for it. */
     <T> T on(Supplier<T> work) {
-        CompletableFuture<T> done = new CompletableFuture<>();
-        AtomicBoolean begun = new AtomicBoolean();
-        Runnable once = () -> {
-            if (!begun.compareAndSet(false, true)) return;
-            try {
-                done.complete(work.get());
-            } catch (Throwable t) {
-                done.completeExceptionally(t);
+        GameTask<T> task = new GameTask<>(work);
+        try {
+            MC.execute(task);
+            // Leaving a world can discard a queued task. Only the first copy to start may act.
+            for (int i = 0; i < 60 && !task.started() && !MC.isSameThread(); i++) {
+                try {
+                    task.result.get(500, TimeUnit.MILLISECONDS);
+                } catch (TimeoutException e) {
+                    MC.execute(task);
+                } catch (ExecutionException e) {
+                    break;
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new Refused("Interrupted.");
+                }
             }
-        };
-        MC.execute(once);
-        // The game throws waiting work away when a world is left, so it is handed in again until it has begun.
-        for (int i = 0; i < 60 && !begun.get() && !MC.isSameThread(); i++) {
-            try {
-                done.get(500, TimeUnit.MILLISECONDS);
-            } catch (TimeoutException e) {
-                MC.execute(once);
-            } catch (ExecutionException e) {
-                break;
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new Refused("Interrupted.");
-            }
+            return await(task.result, 30);
+        } catch (Refused e) {
+            if (!task.cancelBeforeStart() && !task.result.isDone())
+                throw new Refused(e.getMessage() + " Work already started. Check its outcome before retrying.");
+            throw e;
         }
-        return await(done, 30);
     }
 
     void run(Runnable work) {
@@ -267,10 +263,16 @@ final class Game {
     NativeImage picture() {
         capturing = true;
         try {
-            waitTicks(4);
+            long until = ticks + 4;
+            if (!poll(() -> ticks >= until, 10)) throw new Refused("Timed out waiting for capture ticks.");
             CompletableFuture<NativeImage> done = new CompletableFuture<>();
             run(() -> Mc.capture(done::complete));
-            return await(done, 30);
+            try {
+                return await(done, 30);
+            } catch (Refused e) {
+                done.thenAccept(NativeImage::close);
+                throw e;
+            }
         } finally {
             capturing = false;
         }

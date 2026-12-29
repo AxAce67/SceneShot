@@ -1,14 +1,10 @@
 package sh.aki.sceneshot;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.function.Consumer;
-import javax.imageio.ImageIO;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -174,9 +170,9 @@ final class Shooter {
         Mc.open(null);
     }
 
-    private void pause(int ticks, Before before) {
+    private void pause(String name, int ticks, Before before) {
         long until = game.ticks() + ticks;
-        game.waitFor(() -> still(before) && game.ticks() >= until, 10 + ticks / 10);
+        GameTask.requireReady(game.waitFor(() -> still(before) && game.ticks() >= until, 10 + ticks / 10), name, "game ticks");
     }
 
     private Shot one(String name, Scene scene, String language, Before before) throws IOException {
@@ -199,37 +195,22 @@ final class Shooter {
             // So that moving the mouse does not turn the player meanwhile.
             MC.mouseHandler.releaseMouse();
         });
-        pause(20, before);
+        pause(name, 20, before);
         int[] calm = {0, 0, 0};
-        game.waitFor(() -> still(before) && !Mc.loading() && drawn(calm), 20);
+        GameTask.requireReady(game.waitFor(() -> still(before) && !Mc.loading() && drawn(calm), 20), name, "rendering");
         game.doIt(() -> Mc.clearMessages(!scene.keepChat));
         for (String c : scene.commands) game.command(c);
-        pause((int) Math.round(scene.wait * 20) + (scene.commands.isEmpty() ? 0 : 10), before);
+        pause(name, (int) Math.round(scene.wait * 20) + (scene.commands.isEmpty() ? 0 : 10), before);
 
         game.doIt(() -> {
             aim(scene);
             point(scene.hover);
         });
-        pause(4, before);
+        pause(name, 4, before);
 
-        Path dir = language.isEmpty() ? pictures : pictures.resolve(language);
-        Path file = dir.resolve(name + ".png"), previous = dir.resolve("previous").resolve(name + ".png"), compare = dir.resolve("compare").resolve(name + ".png");
         try (NativeImage image = game.picture()) {
             if (image.getWidth() != width * times || image.getHeight() != height * times) throw new Game.Refused("The window changed size while the picture was taken. Try again.");
-            Files.createDirectories(dir.resolve("previous"));
-            Files.createDirectories(dir.resolve("compare"));
-            BufferedImage picture = Game.shrink(Game.buffered(image), times);
-            // Written whole before it takes the old one's place, so a full disk does not cost that one too.
-            Path fresh = dir.resolve(name + ".tmp");
-            ImageIO.write(picture, "png", fresh.toFile());
-            boolean first = !Files.exists(file);
-            if (!first) Files.move(file, previous, StandardCopyOption.REPLACE_EXISTING);
-            Files.move(fresh, file);
-            BufferedImage old = first ? null : ImageIO.read(previous.toFile());
-            if (old == null) return new Shot(name, language, file, null, 0);
-            Compare.Result r = Compare.of(old, picture);
-            ImageIO.write(r.image(), "png", compare.toFile());
-            return new Shot(name, language, file, compare, r.percent());
+            return ShotFiles.save(pictures, name, language, Game.shrink(Game.buffered(image), times));
         }
     }
 

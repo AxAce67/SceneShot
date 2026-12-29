@@ -23,7 +23,7 @@ body:
     attributes:
       label: "SceneShot version"
       description: "It is in the name of the file you installed."
-      placeholder: "0.1.1"
+      placeholder: "0.3.1"
     validations:
       required: true
   - type: input
