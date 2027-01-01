@@ -40,4 +40,11 @@ class CompareTest {
     void anotherSizeIsAllNew() {
         assertEquals(100, Compare.of(plain(100, 50, 0), plain(50, 100, 0)).percent());
     }
+
+    @Test
+    void partialEdgeIsWeightedByArea() {
+        var now = plain(65, 65, 0);
+        now.setRGB(64, 64, 0xffffff);
+        assertEquals(100.0 / 4225, Compare.of(plain(65, 65, 0), now).percent(), 1e-9);
+    }
 }

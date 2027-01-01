@@ -177,7 +177,9 @@ public final class SceneShot implements ClientModInitializer {
     int shoot(List<String> names, boolean everyLanguage) {
         return work(() -> shooter.shoot(names, everyLanguage, shot -> {
             String what = (shot.language().isEmpty() ? "" : shot.language() + "/") + shot.scene();
-            tell(shot.compare() == null ? Component.translatable("sceneshot.shot", what) : Component.translatable("sceneshot.shot.again", what, ScenesScreen.percent(shot.percent())));
+            if (shot.compare() == null) tell(Component.translatable("sceneshot.shot", what));
+            else if (shot.resized()) tell(Component.translatable("sceneshot.shot.resized", what));
+            else tell(Component.translatable("sceneshot.shot.again", what, ScenesScreen.percent(shot.percent())));
         }));
     }
 

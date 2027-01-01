@@ -124,7 +124,12 @@ final class Tools {
                     BufferedImage picture = ImageIO.read(shot.file().toFile());
                     out.addAll(image(Game.jpeg(picture, 1280)));
                     if (shot.compare() != null) out.addAll(image(Game.jpeg(ImageIO.read(shot.compare().toFile()), 1920)));
-                    out.addAll(text(shot.file() + " (" + picture.getWidth() + " x " + picture.getHeight() + ")" + (shot.compare() == null ? "" : String.format(Locale.ROOT, "%n%.1f%% changed: %s", shot.percent(), shot.compare()))));
+                    String change = "";
+                    if (shot.compare() != null) {
+                        change = "\n" + (shot.resized() ? "Image dimensions changed"
+                                : ScenesScreen.percent(shot.percent()) + "% of image area in changed regions") + ": " + shot.compare();
+                    }
+                    out.addAll(text(shot.file() + " (" + picture.getWidth() + " x " + picture.getHeight() + ")" + change));
                 } catch (java.io.IOException e) {
                     throw new java.io.UncheckedIOException(e);
                 }

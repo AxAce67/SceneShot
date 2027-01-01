@@ -28,20 +28,20 @@ final class Compare {
         double percent = 100;
         if (before.getWidth() == now.getWidth() && before.getHeight() == now.getHeight()) {
             boolean[][] changed = changed(before, now);
-            int count = 0;
+            long count = 0;
             g.setColor(new Color(0xFF2D2D));
             for (int y = 0; y < changed.length; y++) {
                 for (int x = 0; x < changed[y].length; x++) {
                     if (!changed[y][x]) continue;
-                    count++;
                     int x0 = left + x * CELL, y0 = y * CELL, w = Math.min(CELL, now.getWidth() - x * CELL), t = Math.min(CELL, h - y0);
+                    count += (long) w * t;
                     if (y == 0 || !changed[y - 1][x]) g.fillRect(x0, y0, w, 2);
                     if (y == changed.length - 1 || !changed[y + 1][x]) g.fillRect(x0, y0 + t - 2, w, 2);
                     if (x == 0 || !changed[y][x - 1]) g.fillRect(x0, y0, 2, t);
                     if (x == changed[y].length - 1 || !changed[y][x + 1]) g.fillRect(x0 + w - 2, y0, 2, t);
                 }
             }
-            percent = 100.0 * count / (changed.length * changed[0].length);
+            percent = 100.0 * count / ((long) now.getWidth() * now.getHeight());
         }
         g.dispose();
         return new Result(out, percent);

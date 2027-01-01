@@ -28,9 +28,10 @@ final class ShotFiles {
             Files.deleteIfExists(fresh);
         }
         BufferedImage old = first ? null : ImageIO.read(previous.toFile());
-        if (old == null) return new Shooter.Shot(name, language, file, null, 0);
+        if (old == null) return new Shooter.Shot(name, language, file, null, 0, false);
         Compare.Result r = Compare.of(old, picture);
         ImageIO.write(r.image(), "png", compare.toFile());
-        return new Shooter.Shot(name, language, file, compare, r.percent());
+        return new Shooter.Shot(name, language, file, compare, r.percent(),
+                old.getWidth() != picture.getWidth() || old.getHeight() != picture.getHeight());
     }
 }

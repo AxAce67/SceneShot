@@ -14,8 +14,15 @@ class ShotFilesTest {
         assertNull(ShotFiles.save(root, "menu", "en", image).compare());
         var shot = ShotFiles.save(root, "menu", "ja", image);
         assertEquals(100, shot.percent());
+        assertFalse(shot.resized());
         assertTrue(java.nio.file.Files.exists(shot.compare()));
         assertEquals(0xff000000, javax.imageio.ImageIO.read(root.resolve("ja/previous/menu.png").toFile()).getRGB(0, 0));
         assertFalse(java.nio.file.Files.exists(root.resolve("en/previous/menu.png")));
+    }
+
+    @Test
+    void distinguishesResizeFromNewContent(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        ShotFiles.save(dir, "view", "ja", new java.awt.image.BufferedImage(64, 64, 1));
+        assertTrue(ShotFiles.save(dir, "view", "ja", new java.awt.image.BufferedImage(65, 65, 1)).resized());
     }
 }

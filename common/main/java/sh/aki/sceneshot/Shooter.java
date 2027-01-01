@@ -18,7 +18,7 @@ import net.minecraft.world.inventory.Slot;
  */
 final class Shooter {
     /** A picture taken. compare is null the first time; percent is how much changed since the last one. */
-    record Shot(String scene, String language, Path file, Path compare, double percent) {}
+    record Shot(String scene, String language, Path file, Path compare, double percent, boolean resized) {}
 
     private static final Minecraft MC = Minecraft.getInstance();
     private final Game game;

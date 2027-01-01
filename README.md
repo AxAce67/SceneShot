@@ -23,7 +23,7 @@ Press F9 to save a view of your build, including the camera position, angle, tim
 
 - Saves scenes from where you stand. A menu lists them with their last pictures
 - Takes one scene or all of them, without the HUD unless you want it, at any size (1920 x 1080 unless you change it), whatever the size of your window
-- Puts the last picture and the new one side by side, with a red line around what changed
+- Puts the last picture and the new one side by side, with a red line around what changed The percentage measures the area of the marked regions. Different image sizes are reported separately.
 - Takes every scene in several languages in one go, for example English and Japanese
 - Runs commands before a picture, for example to open a menu or place something
 - Puts your position, game mode, field of view and window back afterwards, also when you stop it halfway or lose the connection
